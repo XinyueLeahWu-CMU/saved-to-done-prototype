@@ -95,74 +95,91 @@ const easeB=id=>scale(id,'找到这个方法，有多容易？',7,'1 非常难',
 const press=id=>scale(id,'这个版本一打开的第一个画面，给你多大压力？',5,'1 完全没有','5 很大');
 const smooth=id=>text(id,'这个版本里，哪一步最顺？哪一步让你停了一下？',{ph:'一两句就好'});
 
+const SECS=[
+  ['关于你','先简单了解一下你。'],
+  ['你的收藏习惯','这部分想了解你平时怎么收藏、怎么用这些收藏，以及坚持一件事的经历。'],
+  ['试用两个版本','这部分请你在手机上试用一个 App 的两个很早期的版本，做几件小事。我们看的是版本好不好用，不是你做得好不好。'],
+  ['比较','这部分想听听你对两个版本的比较。'],
+  ['AI、提醒和休息','这部分想了解你对 AI、提醒，以及中途休息的感受。'],
+  ['你理想中的样子','最后，想听听你理想中的这个 App 应该是什么样。']];
 function buildSteps(order){
   const V=[order[0],order[1]];
   const land=v=>v==='a'?'map':'today';
   return [
   {id:'intro',kind:'intro'},
-  {id:'p_me',kind:'page',sec:'第一部分 · 关于你',items:[
+  {id:'p_me',kind:'page',sec:1,items:[
     radio('age','你的年龄段',['18 岁以下','18–24 岁','25–30 岁','31–40 岁','40 岁以上']),
     radio('role','你现在主要是',['学生','上班','自由职业','其他']),
     ],
     branch:a=>a.age==='18 岁以下'?'screenout':null},
-  {id:'p_q1',kind:'page',sec:'第二部分 · 你的收藏',items:[
+  {id:'p_q1',kind:'page',sec:2,items:[
     radio('q1','过去一个月，你有没有收藏过「想以后试试」的方法或技巧？',['几乎每天','每周几次','偶尔','没有'],{hint:'比如睡眠、运动、学习、情绪、作息、效率……截图、点收藏、转发给自己都算'})],
     branch:a=>a.q1==='没有'?'p_none':null},
-  {id:'p_q2',kind:'page',sec:'第二部分 · 你的收藏',items:[
+  {id:'p_q2',kind:'page',sec:2,items:[
     check('plat','你平时在哪些地方收藏这类内容？',['小红书','B站','抖音','微信公众号','知乎','微博','其他','没有固定的地方'],{hint:'可以多选',excl:'没有固定的地方'}),
     radio('q2','你收藏的这类内容，大概一共有多少条？',['10 条以内','10–50 条','50–200 条','200 条以上','不清楚']),
     radio('q3','这些收藏里，你真正去试过的大概有多少？',['几乎没有','少数','一半左右','大多数']),
-    radio('q4','想找回之前收藏的某个方法时，你通常……',['很快就能找到','要翻一会儿','经常找不到','几乎不回去找'])]},
-  {id:'p_q5',kind:'page',sec:'第二部分 · 你的收藏',items:[
+    radio('q4','想找回之前收藏的某个方法时，你通常……',['很快就能找到','要翻一会儿','经常找不到','几乎不回去找','其他'])]},
+  {id:'p_q5',kind:'page',sec:2,items:[
     text('q5','你现在会用什么办法，把收藏的东西用起来？',{hint:'比如截图、记备忘录、设闹钟……没有特别的办法也可以直说',optional:true}),
     text('q6','最近一次你收藏了一个方法，之后发生了什么？',{ph:'一两句就好',optional:true})]},
-  {id:'p_q7',kind:'page',sec:'第二部分 · 你的收藏',items:[
+  {id:'p_q7',kind:'page',sec:2,items:[
     text('q7','想一个你收藏了、但还没去试的方法。是什么让你还没开始？',{ph:'一两句就好'})]},
-  {id:'p_q8',kind:'page',sec:'第二部分 · 你的收藏',items:[
+  {id:'p_q8',kind:'page',sec:2,items:[
     check('q8','下面哪些情况最像你？',REASONS.concat(['其他']),{max:2,shuffle:true,hint:'最多选 2 个'})]},
-  {id:'p_q9',kind:'page',sec:'第二部分 · 你的收藏',items:[
+  {id:'p_q9',kind:'page',sec:2,items:[
     text('q9','还是刚才那个方法：如果现在要开始，第一步会是什么？',{none:'我想不出来'})]},
-  {id:'p_pos1',kind:'page',sec:'第三部分 · 第一印象',items:[
-    radio('pos1','如果有一个 App，下面三句介绍里，哪一句最让你想试试？',POS,{shuffle:true}),
-    text('habit','你有没有试过坚持一个新习惯，后来中间停了？停了之后是怎么回来的，或者是什么让回来变得难？',{ph:'一两句就好',optional:true})]},
-  {id:'t_imp',kind:'proto',lab:'前提',task:TASK.imp,wait:'manual',min:10,setup:()=>send({cmd:'impdemo'})},
-  {id:'t_ob',kind:'proto',lab:'开场',task:TASK.ob,wait:'ob',setup:()=>send({cmd:'init',v:'b'})},
-  {id:'p_like',kind:'page',sec:'第四部分 · 开场',items:[
+  {id:'p_habit',kind:'page',sec:2,items:[
+    text('habit','你有没有试过坚持一个新习惯，后来中间停了？停了之后是怎么回来的，或者是什么让回来变得难？',{ph:'一两句就好',optional:true}),
+    radio('hsay','那个时候，你最希望听到哪句话？',['「没关系，从小的开始就好」','「你之前已经做到 5 次了」','什么都别说，让我自己来','没有这种经历','其他'])]},
+  {id:'p_app',kind:'page',sec:2,items:[
+    radio('appuse','以前用过打卡、待办、习惯类的 App 吗？后来怎么样了？',['还在用','用了一阵就没再打开','没用过']),
+    check('apptype','是哪类 App？',['待办清单类（比如滴答清单）','专注类（比如 Forest、番茄钟）','运动健身类（比如 Keep）','笔记类（比如 Notion、备忘录）','手机自带的提醒或日历','其他'],{hint:'可以多选',show:a=>a.appuse==='还在用'||a.appuse==='用了一阵就没再打开'}),
+    check('appstop','后来没再打开，主要是因为？',['忘了打开','提醒太烦','断了几天就不想回去','觉得没帮上忙','太花时间','其他'],{max:2,hint:'最多选 2 个',show:a=>a.appuse==='用了一阵就没再打开'})]},
+  {id:'p_pos1',kind:'page',sec:2,items:[
+    radio('pos1','如果有一个 App，下面三句介绍里，哪一句最让你想试试？',POS.concat(['都不太吸引我']),{shuffle:true})]},
+  {id:'t_imp',kind:'proto',sec:3,lab:'前提',task:TASK.imp,wait:'manual',min:10,setup:()=>send({cmd:'impdemo'})},
+  {id:'t_ob',kind:'proto',sec:3,lab:'开场',task:TASK.ob,wait:'ob',setup:()=>send({cmd:'init',v:'b'})},
+  {id:'p_like',kind:'page',sec:3,sub:'开场',peek:true,items:[
     scale('like','最后那张「我们会这样陪你」的卡，说的像你吗？',5,'1 完全不像','5 非常像')]},
-  {id:'t_A1',kind:'proto',ver:0,lab:VLABEL[0]+' · 任务 1 / 2',task:TASK.A,wait:'finish',setup:()=>sw(V[0])},
-  {id:'p_A1',kind:'page',sec:'第五部分 · '+VLABEL[0],items:[easeA('easeA1'),
-    radio('cel','刚才做完时的那个小庆祝，你觉得？',['挺开心的','还不错','无所谓','有点多余'])]},
-  {id:'t_B1',kind:'proto',ver:0,lab:VLABEL[0]+' · 任务 2 / 2',task:TASK.B1,wait:'method:m3',setup:()=>{sw(V[0]);send({cmd:'tab',tab:land(V[0])})}},
-  {id:'p_B1',kind:'page',sec:'第五部分 · '+VLABEL[0],items:[easeB('easeB1'),press('press1'),smooth('smooth1')]},
-  {id:'i_v2',kind:'info',sec:'第六部分 · '+VLABEL[1],title:'接下来，换一个版本',body:'下面是同一个 App 的另一个版本。开场的答案已经记住了，不用再做一遍。请做两件差不多的小事。'},
-  {id:'t_A2',kind:'proto',ver:1,lab:VLABEL[1]+' · 任务 1 / 2',task:TASK.A,wait:'finish',setup:()=>sw(V[1])},
-  {id:'p_A2',kind:'page',sec:'第六部分 · '+VLABEL[1],items:[easeA('easeA2')]},
-  {id:'t_B2',kind:'proto',ver:1,lab:VLABEL[1]+' · 任务 2 / 2',task:TASK.B2,wait:'method:m11',setup:()=>{sw(V[1]);send({cmd:'tab',tab:land(V[1])})}},
-  {id:'p_B2',kind:'page',sec:'第六部分 · '+VLABEL[1],items:[easeB('easeB2'),press('press2'),smooth('smooth2')]},
-  {id:'p_cmp',kind:'page',sec:'第七部分 · 比较',items:[
+  {id:'t_A1',kind:'proto',sec:3,ver:0,lab:VLABEL[0]+' · 任务 1 / 2',task:TASK.A,wait:'finish',setup:()=>sw(V[0])},
+  {id:'p_A1',kind:'page',sec:3,sub:VLABEL[0],peek:true,items:[easeA('easeA1'),
+    radio('cel','刚才做完时的那个小庆祝，你觉得？',['挺开心的','还不错','无所谓','有点多余','其他'])]},
+  {id:'t_B1',kind:'proto',sec:3,ver:0,lab:VLABEL[0]+' · 任务 2 / 2',task:TASK.B1,wait:'method:m3',setup:()=>{sw(V[0]);send({cmd:'tab',tab:land(V[0])})}},
+  {id:'p_B1',kind:'page',sec:3,sub:VLABEL[0],peek:true,items:[easeB('easeB1'),press('press1'),smooth('smooth1')]},
+  {id:'i_v2',kind:'info',sec:3,title:'接下来，换一个版本',body:'下面是同一个 App 的另一个版本。开场的答案已经记住了，不用再做一遍。这次只做一件小事。'},
+  {id:'t_A2',kind:'proto',sec:3,ver:1,lab:VLABEL[1]+' · 一件小事',task:TASK.A,wait:'finish',setup:()=>sw(V[1])},
+  {id:'p_A2',kind:'page',sec:3,sub:VLABEL[1],peek:true,items:[press('press2')]},
+  {id:'p_cmp',kind:'page',sec:4,peekV:[V[0],V[1]],items:[
     radio('tonight','如果今晚你只能打开其中一个，你会打开哪个？',[VLABEL[0]+'（'+VDESC[V[0]]+'）',VLABEL[1]+'（'+VDESC[V[1]]+'）','都可以','都不太想打开']),
     text('why','为什么？',{ph:'一两句就好'}),
     text('miss','另一个版本里，有没有你舍不得的地方？',{optional:true})]},
-  {id:'t_you',kind:'proto',lab:'「你」这一页',task:TASK.you,wait:'manual',min:8,setup:()=>{sw(V[1]);send({cmd:'ins',list:makeIns()});send({cmd:'tab',tab:'you'})}},
-  {id:'p_you',kind:'page',sec:'第八部分 · AI 和你',items:[
+  {id:'t_you',kind:'proto',sec:5,lab:'「你」这一页',task:TASK.you,wait:'manual',min:8,setup:()=>{sw(V[1]);send({cmd:'ins',list:makeIns()});send({cmd:'tab',tab:'you'})}},
+  {id:'p_you',kind:'page',sec:5,sub:'AI 和你',peek:true,items:[
     radio('aifeel','看到 AI 写的那几条发现，你的第一感觉是？',['挺贴心的','说得挺准','有点被看着','无所谓','其他']),
-    check('aiuse','为了让它更懂你，你愿意让 AI 参考哪些？',['你在 App 里做了什么','你做完后说的一句话','日历里的忙或闲（不看内容）','位置（只在手机上判断）','都不要'],{hint:'可以多选'}),
-    radio('obworth','开场那几道题，你觉得？',['值得花这个时间','有点多','无所谓'])]},
-  {id:'t_lock',kind:'proto',lab:'提醒',task:TASK.lock,wait:'manual',min:4,setup:()=>{sw(V[1]);send({cmd:'lock'})}},
-  {id:'p_rem',kind:'page',sec:'第九部分 · 提醒',items:[
-    radio('remfeel','看到这样的提醒，你会？',['想去做','可能会去做','不太会理它','觉得有点打扰']),
-    radio('remfreq','这样的提醒，多久一次你能接受？',['每天一次','每周几次','只在我自己设定的时候','不要提醒']),
-    radio('remwho','提醒多久一次，你希望由谁决定？',['我自己设定','AI 根据我的情况自动调','AI 先定，我随时能改'])]},
-  {id:'t_ret',kind:'proto',lab:'休息之后',task:TASK.ret,wait:'manual',min:5,setup:()=>{sw(V[1]);send({cmd:'ret'})}},
-  {id:'p_ret',kind:'page',sec:'第十部分 · 休息之后',items:[
-    radio('retfeel','如果休息了几天，再打开时看到「休息了 4 天，随时都可以接着来」，你的感受最接近？',['轻松，想接着来','无所谓','有点愧疚','不太想打开了','其他'])]},
-  {id:'p_pos2',kind:'page',sec:'第十一部分 · 这个产品该是什么样',items:[
-    radio('pos2','用完以后，再看一次这三句介绍，哪一句最让你想用？',POS,{shuffle:true}),
-    radio('prog','记录你做了多少，你更喜欢哪种？',['每周连胜：一周做到 2 次就算，休息几天不打断','只看一共做了多少次，不算连续','都不要，给我一句话的小结就好']),
+    check('aiuse','为了让它更懂你，你愿意让 AI 参考哪些？',['你在 App 里做了什么','你做完后说的一句话','日历里的忙或闲（不看内容）','位置（只在手机上判断）','其他','都不要'],{hint:'可以多选'}),
+    radio('obworth','开场那几道题，你觉得？',['值得花这个时间','有点多','无所谓','其他'])]},
+  {id:'t_lock',kind:'proto',sec:5,lab:'提醒',task:TASK.lock,wait:'manual',min:4,setup:()=>{sw(V[1]);send({cmd:'lock'})}},
+  {id:'p_rem',kind:'page',sec:5,sub:'提醒',peek:true,items:[
+    radio('remfeel','看到这样的提醒，你会？',['想去做','可能会去做','不太会理它','觉得有点打扰','其他']),
+    radio('remfreq','这样的提醒，多久一次你能接受？',['每天一次','每周几次','只在我自己设定的时候','不要提醒','其他']),
+    radio('remwho','提醒多久一次，你希望由谁决定？',['我自己设定','AI 根据我的情况自动调','AI 先定，我随时能改','其他']),
+    check('remkill','什么样的提醒，你会直接划掉？',['太频繁','时间不对','语气像在催','和我现在在做的事无关','其他'],{hint:'可以多选'})]},
+  {id:'t_ret',kind:'proto',sec:5,lab:'休息之后',task:TASK.ret,wait:'manual',min:5,setup:()=>{sw(V[1]);send({cmd:'ret'})}},
+  {id:'p_ret',kind:'page',sec:5,sub:'休息之后',peek:true,items:[
+    radio('retfeel','如果休息了几天，再打开时看到「休息了 4 天，随时都可以接着来」，你的感受最接近？',['轻松，想接着来','无所谓','有点愧疚','不太想打开了','其他']),
+    radio('retcmp','下面两句话，哪句让你感觉更好？',['「休息了 4 天，随时都可以接着来」','「你已经 4 天没做了」','差不多'])]},
+  {id:'p_pos2',kind:'page',sec:6,items:[
+    radio('pos2','用完以后，再看一次这三句介绍，哪一句最让你想用？',POS.concat(['都不太吸引我']),{shuffle:true}),
+    radio('prog','记录你做了多少，你更喜欢哪种？',['每周连胜：一周做到 2 次就算，休息几天不打断','只看一共做了多少次，不算连续','都不要，给我一句话的小结就好','其他']),
+    radio('impway','如果真要用这个 App，你最可能怎么把收藏放进来？',['在小红书或 B 站里点「分享」，直接发到这个 App','截图，再在 App 里导入','复制链接粘贴进来','一条条存太麻烦，除非能一次全部导入','应该不会存进来','其他'])]},
+  {id:'p_keep',kind:'page',sec:6,items:[
     check('feat','下面哪 2 个功能，最可能让你一周后还在用这个 App？',FEATS,{exact:2,shuffle:true,hint:'请选 2 个'}),
-    radio('impway','如果真要用这个 App，你最可能怎么把收藏放进来？',['在小红书或 B 站里点「分享」，直接发到这个 App','截图，再在 App 里导入','复制链接粘贴进来','一条条存太麻烦，除非能一次全部导入','应该不会存进来'])]},
-  {id:'p_end',kind:'page',sec:'最后',items:[
-    text('more','还有什么想说的吗？有没有哪里让你意外？',{optional:true}),
+    radio('keep1','如果只能留 1 个功能，你会留哪个？',FEATS,{shuffle:true}),
+    check('reopen','如果明天你还会打开它，最可能是因为？',['有提醒','想看看昨天的进度','又存了新东西','今天的一小步很容易','其他','应该不会再打开'],{hint:'可以多选',excl:'应该不会再打开'}),
+    text('quit','什么情况下，你会不再打开它？',{ph:'一句话就好',optional:true})]},
+  {id:'p_end',kind:'page',sec:6,sub:'最后',items:[
+    text('more','还有什么想说的吗？如果只能改一个地方，你会改什么？',{optional:true}),
     radio('follow','之后愿意花 1–2 周，试用正式一点的版本、偶尔聊聊感受吗？',['愿意','先不了']),
     P('contact','愿意的话，留个联系方式（微信号或邮箱）',{type:'contact',optional:true,hint:'联系方式会和你的答案分开保存'})]},
   {id:'end',kind:'end'},
@@ -257,7 +274,7 @@ function makeIns(){
 function progress(){const n=STEPS.findIndex(s=>s.kind==='end');return Math.min(100,Math.round(st.step/n*100))}
 function order(q){
   if(!q.shuffle)return q.opts.map((o,i)=>i);
-  if(!st.shuf[q.id]){const fixed=q.opts[q.opts.length-1]==='其他';const n=fixed?q.opts.length-1:q.opts.length;const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}if(fixed)idx.push(n);st.shuf[q.id]=idx;persist()}
+  if(!st.shuf[q.id]){const fixed=['其他','都不太吸引我'].includes(q.opts[q.opts.length-1]);const n=fixed?q.opts.length-1:q.opts.length;const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}if(fixed)idx.push(n);st.shuf[q.id]=idx;persist()}
   return st.shuf[q.id];
 }
 function qHTML(q){
@@ -278,7 +295,9 @@ function qHTML(q){
   }
   return h+'</div>';
 }
-function visible(q){return q.id!=='contact'||st.ans.follow==='愿意'}
+function visible(q){if(q.show&&!q.show(st.ans))return false;return q.id!=='contact'||st.ans.follow==='愿意'}
+function secHead(s){if(typeof s.sec!=='number')return `<div class="sec">${esc(s.sec||'')}</div>`;const [n,d]=SECS[s.sec-1];const first=STEPS.findIndex(x=>x.sec===s.sec)===st.step;
+  return `<div class="sec">第 ${s.sec} / ${SECS.length} 部分 · ${esc(n)}${s.sub?' · '+esc(s.sub):''}</div>`+(first?`<div class="lead">${esc(d)}</div>`:'')}
 function render(){
   const s=STEPS[st.step];
   $('#proto').classList.toggle('show',s.kind==='proto');
@@ -291,9 +310,9 @@ function render(){
     <ul class="dots note" style="margin-top:10px"><li>建议用手机完成，中途退出也没关系，再打开会接着上次的地方。</li><li>我们会记录你在原型里点了哪里、用了多久，只用来改进产品。</li><li>不收集你的名字。回答只用于 CMU 的一门课程研究，不会公开。</li></ul></div>
     <button class="btn" id="next">好的，开始</button><div class="note" style="text-align:center;margin-top:10px">点开始，就表示你同意以上说明</div>`;
   }else if(s.kind==='info'){
-    h+=`<div class="sec">${esc(s.sec)}</div><h1>${esc(s.title)}</h1><div class="card">${esc(s.body)}</div><button class="btn" id="next">好的</button>`;
+    h+=secHead(s)+`<h1>${esc(s.title)}</h1><div class="card">${esc(s.body)}</div><button class="btn" id="next">好的</button>`;
   }else if(s.kind==='page'){
-    h+=`<div class="sec">${esc(s.sec)}</div>`+s.items.filter(visible).map(qHTML).join('')+`<div class="err" id="err"></div><button class="btn" id="next">下一步</button>`+(canBack()?`<button class="btn ghost" id="back" style="margin-top:10px">上一步</button>`:'')+(st.step>STEPS.findIndex(x=>x.id==='p_you')?`<div class="note" style="margin-top:18px;text-align:center">${esc(DEBRIEF)}</div>`:'');
+    h+=secHead(s)+s.items.filter(visible).map(qHTML).join('')+peekHTML(s)+`<div class="err" id="err"></div><button class="btn" id="next">下一步</button>`+(canBack()?`<button class="btn ghost" id="back" style="margin-top:10px">上一步</button>`:'')+(st.step>STEPS.findIndex(x=>x.id==='p_you')?`<div class="note" style="margin-top:18px;text-align:center">${esc(DEBRIEF)}</div>`:'');
   }else if(s.kind==='end'){
     h+=endHTML(s);
   }
@@ -333,7 +352,7 @@ function bar(){
     clearTimeout(minTimer);if(left)minTimer=setTimeout(bar,1000)}
   else if(s.wait==='ob')btns='';
   else btns=`<span style="flex:1"></span><button class="skip" id="tskip">做不到，跳过</button>`;
-  $('#bar').innerHTML=`<div class="lab">${esc(s.lab)}</div><div class="tk">${esc(s.task)}</div><div class="row">${btns}</div>`;
+  $('#bar').innerHTML=`<div class="lab">第 ${s.sec} / ${SECS.length} 部分 · ${esc(s.lab)}</div><div class="tk">${esc(s.task)}</div><div class="row">${btns}</div>`;
   const n=$('#tnext');if(n)n.onclick=()=>{if(s.wait==='manual'){const T=st.tasks[s.id];if(T&&!T.end){T.ok=true;T.ms=Date.now()-T.t0;T.end=1}}go()};
   const k=$('#tskip');if(k)k.onclick=()=>{if(confirm('确定跳过这个任务吗？跳过也完全没关系。')){complete(false);go()}};
 }
@@ -353,6 +372,18 @@ function go(target){
   st.step=nx;persist();enter();
 }
 
+function peekHTML(s){
+  if(s.peekV)return `<div style="display:flex;gap:8px;margin:-2px 0 10px">${s.peekV.map((v,i)=>`<button class="btn ghost" data-peek="${i}" style="margin:0;padding:10px;font-size:14px">再看一眼${VLABEL[i]}</button>`).join('')}</div>`;
+  if(s.peek)return `<button class="btn ghost" data-peek="-1" style="margin:0 0 10px;padding:10px;font-size:14px">回去再看一眼刚才的画面</button>`;
+  return '';
+}
+function peek(i){
+  const s=STEPS[st.step];st.ev.push([now(),s.id,'peek',String(i)]);persist();
+  if(i>=0){const v=s.peekV[i];sw(v);send({cmd:'tab',tab:v==='a'?'map':'today'})}
+  $('#bar').innerHTML=`<div class="lab">回看 · 只是看看，不会记录</div><div class="tk">${i>=0?esc(VLABEL[i])+'：'+esc(VDESC[s.peekV[i]]):'这是你刚才看到的画面。'}</div><div class="row"><button class="btn" id="unpeek">回到问题</button></div>`;
+  $('#proto').classList.add('show');st.peekY=window.scrollY;
+  $('#unpeek').onclick=()=>{$('#proto').classList.remove('show');window.scrollTo(0,st.peekY||0)};
+}
 function canBack(){const p=STEPS[st.step-1];return !!p&&p.kind==='page'&&STEPS[st.step].kind==='page'}
 function back(){const s=STEPS[st.step];st.qt[s.id]=(st.qt[s.id]||0)+(Date.now()-(st.pageStart||Date.now()));st.ev.push([now(),s.id,'back','']);st.step--;persist();enter()}
 
@@ -380,6 +411,7 @@ document.addEventListener('click',e=>{
     persist();const y=window.scrollY;render();window.scrollTo(0,y);return}
   const sc=e.target.closest('[data-scale]');
   if(sc){st.ans[sc.dataset.scale]=+sc.dataset.v;persist();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const pv=e.target.closest('[data-peek]');if(pv){peek(+pv.dataset.peek);return}
   if(e.target.id==='back'&&canBack()){back();return}
   if(e.target.id==='next'){
     if(s.kind==='page'){const m=valid(s);if(m){$('#err').textContent=m;return}

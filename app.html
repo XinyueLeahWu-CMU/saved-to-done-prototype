@@ -218,12 +218,13 @@ function flPicker(pre,cur,cols){
  <div class="muted" style="display:flex;align-items:center;gap:7px;margin-top:12px;flex-wrap:wrap">${fl(cur).leaf?'庆祝时会落下叶子 ·':'用到的颜色'}${fl(cur).pal.map(c=>`<span style="width:16px;height:16px;border-radius:50%;background:${c};box-shadow:0 0 0 .5px rgba(0,0,0,.12)"></span>`).join('')}</div>`}
 const OBQ=[
  {k:'type',q:'隔了几天再打开 App，你更想看到什么？',o:[['prog','我一共做了多少次','离下一个小目标还差多少'],['calm','一句「欢迎回来」就好','不用提之前的事'],['straight','直接给我今天的一小步就好','打开就是要做的那件事']]},
- {k:'cel',q:'做完一件小事，你喜欢怎么庆祝？',o:[['petal','花瓣轻轻落下',''],['check','一个安静的对勾',''],['word','一句暖暖的话',''],['num','看到数字涨了','']]},
+ {k:'cel',q:'做完一件小事，你喜欢怎么庆祝？',o:[['petal','花瓣轻轻落下',''],['check','一个安静的对勾',''],['word','一句暖暖的话',''],['num','看到数字涨了',''],['other','其他，我自己写','']]},
  {k:'tone',q:'提醒你的时候，你希望是？',o:[['friend','像朋友轻轻问一句','「到家啦？要不要读一页书，做多少都算。」'],['direct','简单直接告诉我','「读一页书，就一页 · 大约 2 分钟」'],['none','不用提醒，我自己来','App 会保持安静']]},
  {k:'when',q:'你平时什么时候比较有空？',multi:true}];
 const LBL={cel:{petal:'花瓣轻轻落下',check:'一个安静的对勾',word:'一句暖暖的话',num:'看到数字涨了'},type:{prog:'看得见进度',calm:'安安静静',straight:'直接开始'},tone:{friend:'像朋友轻轻问一句',direct:'简单直接',none:'不提醒'}};
 const DEF={type:'calm',cel:['petal'],tone:'friend',when:['到家后'],fl:'sakura'};
-const celText=p=>p.cel.map(c=>LBL.cel[c]).join(' + ');
+const celLab=(c,p)=>c==='other'?'我自己写的'+((p||S.pf).celo?'：'+(p||S.pf).celo:''):LBL.cel[c];
+const celText=p=>p.cel.map(c=>celLab(c,p)).join(' + ');
 const CUES={'去接水':'每次去接水','去洗手间':'每次从洗手间回来','午饭后':'吃完午饭回到座位','开完会':'每次开完会回到座位'};
 const trigTxt=t=>t.startsWith('每次')?`${t}时，我就`:`当${t}时，我就`;
 let INS=[['你在到家后最容易开始','最近 9 次里，有 7 次是到家后做的'],['小一点的步子对你更有用','「读一段」你做完了 6 次，「读一页」做完了 3 次'],['睡前对你来说比较难开始','你有两次说「躺下就想刷一会儿」']];
@@ -400,14 +401,14 @@ function finish(){
 function doneSheet(){
  const p=S.pf,step=M[S.plan.m].steps[S.plan.lv];
  const pick=p.cel[S.cn++%p.cel.length];
- let h=pick==='word'
+ let h=(pick==='word'||pick==='other')
   ?`<div style="text-align:center;padding-top:28px"><div style="display:flex;justify-content:center">${heart(40)}</div><div style="font-size:20px;font-weight:700;margin-top:16px;line-height:1.5">又往前走了一小步<br>你对自己真好</div><div class="muted" style="margin-top:6px">${step}</div></div>`
   :`<div style="text-align:center;padding-top:16px"><div class="okc ${pick==='check'?'calm':''}">${ic('check',28,'#D4537E',2.8)}</div><div style="font-size:21px;font-weight:700;margin-top:14px">做完了</div><div class="muted" style="margin-top:2px">${step}</div></div>`;
  if(p.type==='prog'||pick==='num'){const [ng,rem]=nextGoal();
   h+=`<div style="text-align:center;margin-top:20px"><span class="num" id="cnt" style="font-size:42px">${pick==='num'?S.total-1:S.total}</span><span class="unit">次</span><div class="muted">一共做了这么多次</div></div><div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>下一个小目标：第 ${ng} 次</span><span class="muted">还差 ${rem} 次</span></div><div class="bar"><i style="width:${(5-rem)/5*100}%"></i></div></div>`;}
  else h+=`<div class="muted" style="text-align:center;margin:14px 0 18px">一共 ${S.total} 次</div>`;
  if(pick==='petal')h+=`<div class="card" style="display:flex;align-items:center;gap:12px">${flower(fl(p.fl),36)}<div style="flex:1"><div class="p" style="font-size:14px">庆祝的花 · ${fl(p.fl).n}</div><div class="muted" style="font-size:12px">${fl(p.fl).leaf?'落下的是它的叶子':'花瓣用它的颜色'}</div></div><button class="lk" style="color:var(--pk)" data-a="prefs">换一朵</button></div>`;
- if(p.cel.length>1)h+=`<div class="muted" style="text-align:center;font-size:12px;margin:-2px 0 14px;display:flex;justify-content:center;align-items:center;gap:4px">${ic('spark',11)}你选了 ${p.cel.length} 种庆祝，AI 会轮流用，这次是「${LBL.cel[pick]}」</div>`;
+ if(p.cel.length>1)h+=`<div class="muted" style="text-align:center;font-size:12px;margin:-2px 0 14px;display:flex;justify-content:center;align-items:center;gap:4px">${ic('spark',11)}你选了 ${p.cel.length} 种庆祝，AI 会轮流用，这次是「${celLab(pick,p)}」</div>`;
  h+=`<div class="card" id="fb"><div class="ch" style="color:#7F77DD">${ic('spark',15)}感觉怎么样？一句话就好</div><div class="chips" style="margin-top:12px">${FB.map((f,i)=>`<button class="chip g" data-a="fb:${i}">${f}</button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><input class="tx g" id="fbt" placeholder="或者自己说说…" aria-label="自己说说"><button class="sendb" data-a="fbsend" aria-label="发送">${ic('chev',18,'#fff',2.6)}</button></div></div><button class="btn sec" data-a="close">回到今天</button>`;
  openSheet(h,true);
  if(pick==='petal')rain();
@@ -415,7 +416,7 @@ function doneSheet(){
 }
 /* ---------- 开场 & 陪伴方式 ---------- */
 function obSeq(){return ['hi','type','cel',...(S.ob.a.cel.includes('petal')?['fl']:[]),'tone','when','sum']}
-function commitPf(){const a=S.ob.a;S.pf={type:a.type||DEF.type,cel:a.cel.length?a.cel:DEF.cel,tone:a.tone||DEF.tone,when:a.when.length?a.when:DEF.when,fl:a.fl};
+function commitPf(){const a=S.ob.a;S.pf={type:a.type||DEF.type,cel:a.cel.length?a.cel:DEF.cel,tone:a.tone||DEF.tone,when:a.when.length?a.when:DEF.when,fl:a.fl,celo:(a.celo||'').trim().slice(0,100)};
  const w=S.pf.when.includes('到家后')?'到家后':S.pf.when[0];S.plan.when=w;S.plan.trig=TRIG[w];}
 function obRender(){
  const sq=obSeq(),k=sq[S.ob.i],a=S.ob.a,qs=sq.filter(x=>OBQ.some(q=>q.k===x)),qi=qs.indexOf(k);
@@ -424,7 +425,7 @@ function obRender(){
  if(k==='hi')h=`<div style="text-align:center;padding-top:70px"><div class="okc" style="width:76px;height:76px">${heart(34)}</div><div style="font-size:22px;font-weight:700;margin-top:18px">你好呀</div><div class="p" style="color:#3A3A3C;margin:10px 12px 0">先用 30 秒，告诉我你喜欢被怎样陪着。<br>之后我会照着这个陪你，也会慢慢更懂你。</div></div><div class="obb"><button class="btn" data-a="ob-next">好呀</button></div>`;
  else if(qi>=0){const Q=OBQ.find(q=>q.k===k);
   h=`<div class="obp">${qs.map((_,j)=>`<i class="${j<=qi?'on':''}"></i>`).join('')}</div><div class="q">${Q.q}</div>`;
-  h+=k==='cel'?`<div class="muted" style="margin:-8px 0 14px">可以多选 · 选了几种，AI 会轮流用，保持新鲜</div>${Q.o.map(([v,t])=>`<button class="opt ${a.cel.includes(v)?'on':''}" data-a="ob-cel:${v}" style="display:flex;justify-content:space-between;align-items:center">${t}${a.cel.includes(v)?`<span style="color:var(--pk);display:flex">${ic('check',17,'currentColor',2.6)}</span>`:''}</button>`).join('')}<div class="muted" style="font-size:12px;margin:2px 4px">「安静的对勾」只能单独选</div><div class="obb"><button class="btn" data-a="ob-next" ${a.cel.length?'':'disabled style="opacity:.4"'}>下一步</button></div>`
+  h+=k==='cel'?`<div class="muted" style="margin:-8px 0 14px">可以多选 · 选了几种，AI 会轮流用，保持新鲜</div>${Q.o.map(([v,t])=>`<button class="opt ${a.cel.includes(v)?'on':''}" data-a="ob-cel:${v}" style="display:flex;justify-content:space-between;align-items:center">${t}${a.cel.includes(v)?`<span style="color:var(--pk);display:flex">${ic('check',17,'currentColor',2.6)}</span>`:''}</button>`).join('')}${a.cel.includes('other')?`<input class="tx g" id="ob-celo" placeholder="写一下你喜欢的庆祝方式" value="${String(a.celo||'').replace(/["<>&]/g,'')}" oninput="S.ob.a.celo=this.value" style="margin:4px 0 8px">`:''}<div class="muted" style="font-size:12px;margin:2px 4px">「安静的对勾」只能单独选</div><div class="obb"><button class="btn" data-a="ob-next" ${a.cel.length?'':'disabled style="opacity:.4"'}>下一步</button></div>`
   :Q.multi?`<div class="muted" style="margin:-8px 0 14px">可以多选</div><div class="chips">${WHEN.map(w=>`<button class="chip ${a.when.includes(w)?'on':''}" data-a="ob-when:${w}">${w}</button>`).join('')}</div><div class="obb"><button class="btn" data-a="ob-next" ${a.when.length?'':'disabled style="opacity:.4"'}>下一步</button></div>`
    :Q.o.map(([v,t,sub])=>`<button class="opt ${a[k]===v?'on':''}" data-a="ob-pick:${k}:${v}">${t}${sub?`<small>${sub}</small>`:''}</button>`).join('');
  }
