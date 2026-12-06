@@ -84,7 +84,7 @@ const TASK={
 };
 const POS=['把你收藏的方法整理得清清楚楚，想用的时候一下就能找到','把你收藏的方法，变成现在就能做的一小步','陪你慢慢养成一个习惯，不催你，也不给你压力'];
 const REASONS=['收藏太多太乱，想用时找不到','不知道从哪一步开始','方法看起来太难或太大','没时间，或者忘了','当时没状态、没动力','收藏下来就觉得够了'];
-const FEATS=['自动把收藏整理成地图','每天给你一个现在可以做的一小步','在合适的时候轻轻提醒你','做完后的小庆祝','AI 越来越懂你，调整得更适合你','每周一分钟的回顾小结'];
+const FEATS=['自动把收藏整理成地图','每天给你一个现在可以做的一小步','在合适的时候轻轻提醒你','做完后的小庆祝，按你选的方式来','AI 越来越懂你，调整得更适合你','每周一分钟的回顾小结'];
 const P=(id,q,o)=>Object.assign({id,q},o||{});
 const radio=(id,q,opts,o)=>P(id,q,Object.assign({type:'radio',opts},o));
 const check=(id,q,opts,o)=>P(id,q,Object.assign({type:'check',opts},o));
@@ -178,6 +178,9 @@ function buildSteps(order){
     radio('keep1','如果只能留 1 个功能，你会留哪个？',FEATS,{shuffle:true}),
     check('reopen','如果明天你还会打开它，最可能是因为？',['有提醒','想看看昨天的进度','又存了新东西','今天的一小步很容易','其他','应该不会再打开'],{hint:'可以多选',excl:'应该不会再打开'}),
     text('quit','什么情况下，你会不再打开它？',{ph:'一句话就好',optional:true})]},
+  {id:'p_inv',kind:'page',sec:6,items:[
+    check('keepapp','有没有哪个 App，你因为在里面花了心思，一直舍不得删？',['有，因为攒下的记录或数据','有，因为自己的装扮或设置','有，因为里面养的角色或宠物','其他','没有'],{hint:'可以多选',excl:'没有'}),
+    radio('buddy','如果有一个陪着你的小角色（比如一只小动物），做完时它会为你庆祝、休息时陪着你，你会想要吗？',['很想要','有也可以','无所谓','不想要，会觉得幼稚或分心','其他'],{hint:'这是一个还没做的新想法，原型里没有'})]},
   {id:'p_end',kind:'page',sec:6,sub:'最后',items:[
     text('more','还有什么想说的吗？如果只能改一个地方，你会改什么？',{optional:true}),
     radio('follow','之后愿意花 1–2 周，试用正式一点的版本、偶尔聊聊感受吗？',['愿意','先不了']),
@@ -207,8 +210,9 @@ const now=()=>Date.now()-st.t0;
 /* ========== 保存到数据库 ========== */
 function payload(stage){
   const a=Object.assign({},st.ans);delete a.contact;
-  return {v:1,order:st.order,versions:{first:st.order[0],second:st.order[1]},ua:st.ua,stage,answers:a,shuffle:st.shuf,page_ms:st.qt,tasks:st.tasks,pf:st.pf,ob:st.ob,events:st.ev.slice(-800),elapsed_ms:now()};
+  return {v:1,order:st.order,versions:{first:st.order[0],second:st.order[1]},ua:st.ua,stage,answers:a,shuffle:st.shuf,page_ms:st.qt,tasks:st.tasks,pf:st.pf,ob:st.ob,inv:invest(),events:st.ev.slice(-800),elapsed_ms:now()};
 }
+function invest(){const p=st.pf||{};return (st.ob&&!st.ob.skipped?1:0)+((p.cel||[]).includes('other')&&(p.celo||'').trim()?1:0)+(p.fl==='custom'?1:0)}
 async function save(stage){
   const c=window.SURVEY_CONFIG||{};
   if(NOSAVE||!c.url||!c.key||c.key.indexOf('sb_')!==0)return false;
