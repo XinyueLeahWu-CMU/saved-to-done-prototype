@@ -73,7 +73,8 @@ const VLABEL=['第一个版本','第二个版本'];
 const VDESC={a:'一打开是整理好的收藏地图',b:'一打开是今天可以做的一小步'};
 const DEBRIEF='小说明：「AI 发现的」那几条，是根据你刚才的操作模拟生成的，不是真正的 AI。';
 const TASK={
-  ob:'这是一个 App 的早期版本。先跟着开场的几个问题选，选你真实的想法就好。',
+  imp:'先说一个前提：这个 App 假设你在小红书、B站、抖音等地方看到想试的方法时，会顺手存进来。看看存进来是什么样子，不用真的操作。',
+  ob:'接下来的 App 里，已经放好了你之前存的 11 条。先跟着开场的几个问题选，选你真实的想法就好。',
   A:'假设今天你刚下班到家，有一点点空。请用这个 App，开始一件小事，一直做到结束。',
   B1:'你前几天存过一个方法，叫「床只用来睡觉」。请在 App 里找到它，点开看看。',
   B2:'你前几天存过一个方法，叫「早上晒 5 分钟太阳」。请在 App 里找到它，点开看看。',
@@ -124,6 +125,7 @@ function buildSteps(order){
   {id:'p_pos1',kind:'page',sec:'第三部分 · 第一印象',items:[
     radio('pos1','如果有一个 App，下面三句介绍里，哪一句最让你想试试？',POS,{shuffle:true}),
     text('habit','你有没有试过坚持一个新习惯，后来中间停了？停了之后是怎么回来的，或者是什么让回来变得难？',{ph:'一两句就好',optional:true})]},
+  {id:'t_imp',kind:'proto',lab:'前提',task:TASK.imp,wait:'manual',min:10,setup:()=>send({cmd:'impdemo'})},
   {id:'t_ob',kind:'proto',lab:'开场',task:TASK.ob,wait:'ob',setup:()=>send({cmd:'init',v:'b'})},
   {id:'p_like',kind:'page',sec:'第四部分 · 开场',items:[
     scale('like','最后那张「我们会这样陪你」的卡，说的像你吗？',5,'1 完全不像','5 非常像')]},
@@ -157,7 +159,8 @@ function buildSteps(order){
   {id:'p_pos2',kind:'page',sec:'第十一部分 · 这个产品该是什么样',items:[
     radio('pos2','用完以后，再看一次这三句介绍，哪一句最让你想用？',POS,{shuffle:true}),
     radio('prog','记录你做了多少，你更喜欢哪种？',['每周连胜：一周做到 2 次就算，休息几天不打断','只看一共做了多少次，不算连续','都不要，给我一句话的小结就好']),
-    check('feat','下面哪 2 个功能，最可能让你一周后还在用这个 App？',FEATS,{exact:2,shuffle:true,hint:'请选 2 个'})]},
+    check('feat','下面哪 2 个功能，最可能让你一周后还在用这个 App？',FEATS,{exact:2,shuffle:true,hint:'请选 2 个'}),
+    radio('impway','如果真要用这个 App，你最可能怎么把收藏放进来？',['在小红书或 B 站里点「分享」，直接发到这个 App','截图，再在 App 里导入','复制链接粘贴进来','一条条存太麻烦，除非能一次全部导入','应该不会存进来'])]},
   {id:'p_end',kind:'page',sec:'最后',items:[
     text('more','还有什么想说的吗？有没有哪里让你意外？',{optional:true}),
     radio('follow','之后愿意花 1–2 周，试用正式一点的版本、偶尔聊聊感受吗？',['愿意','先不了']),
