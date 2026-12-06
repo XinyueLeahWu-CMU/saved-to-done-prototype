@@ -70,6 +70,8 @@ ul.dots{padding-left:20px;margin-top:6px}
 <script>
 /* ========== 文字和题目（之后做英文版只需要翻译这一部分） ========== */
 const VLABEL=['第一个版本','第二个版本'];
+const VDESC={a:'一打开是整理好的收藏地图',b:'一打开是今天可以做的一小步'};
+const DEBRIEF='小说明：「AI 发现的」那几条，是根据你刚才的操作模拟生成的，不是真正的 AI。';
 const TASK={
   ob:'这是一个 App 的早期版本。先跟着开场的几个问题选，选你真实的想法就好。',
   A:'假设今天你刚下班到家，有一点点空。请用这个 App，开始一件小事，一直做到结束。',
@@ -100,17 +102,19 @@ function buildSteps(order){
   {id:'p_me',kind:'page',sec:'第一部分 · 关于你',items:[
     radio('age','你的年龄段',['18 岁以下','18–24 岁','25–30 岁','31–40 岁','40 岁以上']),
     radio('role','你现在主要是',['学生','上班','自由职业','其他']),
-    check('plat','你一般在哪里收藏自我提升类的内容？',['小红书','B站','抖音','微信公众号','知乎','微博','其他'],{hint:'可以多选'})]},
+    ],
+    branch:a=>a.age==='18 岁以下'?'screenout':null},
   {id:'p_q1',kind:'page',sec:'第二部分 · 你的收藏',items:[
-    radio('q1','过去一个月，你收藏过自我提升类的内容吗？',['几乎每天','每周几次','偶尔','没有'],{hint:'比如方法、技巧、习惯'})],
-    branch:a=>a.q1==='没有'?'screenout':null},
+    radio('q1','过去一个月，你有没有收藏过「想以后试试」的方法或技巧？',['几乎每天','每周几次','偶尔','没有'],{hint:'比如睡眠、运动、学习、情绪、作息、效率……截图、点收藏、转发给自己都算'})],
+    branch:a=>a.q1==='没有'?'p_none':null},
   {id:'p_q2',kind:'page',sec:'第二部分 · 你的收藏',items:[
+    check('plat','你平时在哪些地方收藏这类内容？',['小红书','B站','抖音','微信公众号','知乎','微博','其他','没有固定的地方'],{hint:'可以多选',excl:'没有固定的地方'}),
     radio('q2','你收藏的这类内容，大概一共有多少条？',['10 条以内','10–50 条','50–200 条','200 条以上','不清楚']),
     radio('q3','这些收藏里，你真正去试过的大概有多少？',['几乎没有','少数','一半左右','大多数']),
     radio('q4','想找回之前收藏的某个方法时，你通常……',['很快就能找到','要翻一会儿','经常找不到','几乎不回去找'])]},
   {id:'p_q5',kind:'page',sec:'第二部分 · 你的收藏',items:[
-    text('q5','你现在会用什么办法，把收藏的东西用起来？',{hint:'比如截图、记备忘录、设闹钟……没有特别的办法也可以直说'}),
-    text('q6','最近一次你收藏了一个方法，之后发生了什么？',{ph:'一两句就好'})]},
+    text('q5','你现在会用什么办法，把收藏的东西用起来？',{hint:'比如截图、记备忘录、设闹钟……没有特别的办法也可以直说',optional:true}),
+    text('q6','最近一次你收藏了一个方法，之后发生了什么？',{ph:'一两句就好',optional:true})]},
   {id:'p_q7',kind:'page',sec:'第二部分 · 你的收藏',items:[
     text('q7','想一个你收藏了、但还没去试的方法。是什么让你还没开始？',{ph:'一两句就好'})]},
   {id:'p_q8',kind:'page',sec:'第二部分 · 你的收藏',items:[
@@ -119,7 +123,7 @@ function buildSteps(order){
     text('q9','还是刚才那个方法：如果现在要开始，第一步会是什么？',{none:'我想不出来'})]},
   {id:'p_pos1',kind:'page',sec:'第三部分 · 第一印象',items:[
     radio('pos1','如果有一个 App，下面三句介绍里，哪一句最让你想试试？',POS,{shuffle:true}),
-    text('habit','你有没有试过坚持一个新习惯，后来中间停了？停了之后是怎么回来的，或者是什么让回来变得难？',{ph:'一两句就好'})]},
+    text('habit','你有没有试过坚持一个新习惯，后来中间停了？停了之后是怎么回来的，或者是什么让回来变得难？',{ph:'一两句就好',optional:true})]},
   {id:'t_ob',kind:'proto',lab:'开场',task:TASK.ob,wait:'ob',setup:()=>send({cmd:'init',v:'b'})},
   {id:'p_like',kind:'page',sec:'第四部分 · 开场',items:[
     scale('like','最后那张「我们会这样陪你」的卡，说的像你吗？',5,'1 完全不像','5 非常像')]},
@@ -134,7 +138,7 @@ function buildSteps(order){
   {id:'t_B2',kind:'proto',ver:1,lab:VLABEL[1]+' · 任务 2 / 2',task:TASK.B2,wait:'method:m11',setup:()=>{sw(V[1]);send({cmd:'tab',tab:land(V[1])})}},
   {id:'p_B2',kind:'page',sec:'第六部分 · '+VLABEL[1],items:[easeB('easeB2'),press('press2'),smooth('smooth2')]},
   {id:'p_cmp',kind:'page',sec:'第七部分 · 比较',items:[
-    radio('tonight','如果今晚你只能打开其中一个，你会打开哪个？',[VLABEL[0],VLABEL[1],'都可以','都不太想打开']),
+    radio('tonight','如果今晚你只能打开其中一个，你会打开哪个？',[VLABEL[0]+'（'+VDESC[V[0]]+'）',VLABEL[1]+'（'+VDESC[V[1]]+'）','都可以','都不太想打开']),
     text('why','为什么？',{ph:'一两句就好'}),
     text('miss','另一个版本里，有没有你舍不得的地方？',{optional:true})]},
   {id:'t_you',kind:'proto',lab:'「你」这一页',task:TASK.you,wait:'manual',min:8,setup:()=>{sw(V[1]);send({cmd:'ins',list:makeIns()});send({cmd:'tab',tab:'you'})}},
@@ -159,6 +163,9 @@ function buildSteps(order){
     radio('follow','之后愿意花 1–2 周，试用正式一点的版本、偶尔聊聊感受吗？',['愿意','先不了']),
     P('contact','愿意的话，留个联系方式（微信号或邮箱）',{type:'contact',optional:true,hint:'联系方式会和你的答案分开保存'})]},
   {id:'end',kind:'end'},
+  {id:'p_none',kind:'page',sec:'最后一题',items:[
+    radio('none_why','你不太收藏这类内容，最接近哪个原因？',['平时不太看这类内容','看到了就直接试，或者看完就过去了','有别的记法（比如记在备忘录、日历里）','觉得收藏了也没什么用','其他'])],
+    branch:()=>'screenout'},
   {id:'screenout',kind:'end',screen:true}
   ];
 }
@@ -168,6 +175,7 @@ const LS='s2d-survey-v1';
 const QS=new URLSearchParams(location.search);const NOSAVE=QS.has('nosave');
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 let st=null;
+if(QS.has('new'))try{localStorage.removeItem(LS)}catch(e){}
 try{st=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 if(!st||!st.sid)st={sid:(QS.has('test')?'test-':'')+rid(),order:/^(ab|ba)$/.test(QS.get('order')||'')?QS.get('order'):(Math.random()<.5?'ab':'ba'),step:0,ans:{},qt:{},ev:[],tasks:{},pf:null,ob:null,t0:Date.now(),ua:/MicroMessenger/i.test(navigator.userAgent)?'wechat':'other',shuf:{},saved:{}};
 const STEPS=buildSteps(st.order);
@@ -275,14 +283,14 @@ function render(){
   let h=`<div class="prog"><i style="width:${progress()}%"></i></div>`;
   if(s.kind==='intro'){
     h+=`<div class="sec">大约 18 分钟</div><h1>谢谢你来帮忙！</h1>
-    <div class="card"><p>我们在做一个 App，和自我提升类的收藏内容（方法、技巧、习惯）有关。</p>
-    <p style="margin-top:8px">先请你聊聊自己的经历，再试用两个早期版本。我们测试的是产品，不是你，没有对错。<b>觉得哪里别扭、哪里不喜欢，直接说就是在帮我们。</b></p>
+    <div class="card"><p>我们在做一个 App，和你平时收藏的「想以后试试」的方法、技巧有关。</p>
+    <p style="margin-top:8px">先请你聊聊平时收藏的经历，再试用两个很早期的版本。按你真实的想法来就好，<b>用着不顺手、觉得别扭的地方，正是我们最想听到的。</b></p>
     <ul class="dots note" style="margin-top:10px"><li>建议用手机完成，中途退出也没关系，再打开会接着上次的地方。</li><li>我们会记录你在原型里点了哪里、用了多久，只用来改进产品。</li><li>不收集你的名字。回答只用于 CMU 的一门课程研究，不会公开。</li></ul></div>
     <button class="btn" id="next">好的，开始</button><div class="note" style="text-align:center;margin-top:10px">点开始，就表示你同意以上说明</div>`;
   }else if(s.kind==='info'){
     h+=`<div class="sec">${esc(s.sec)}</div><h1>${esc(s.title)}</h1><div class="card">${esc(s.body)}</div><button class="btn" id="next">好的</button>`;
   }else if(s.kind==='page'){
-    h+=`<div class="sec">${esc(s.sec)}</div>`+s.items.filter(visible).map(qHTML).join('')+`<div class="err" id="err"></div><button class="btn" id="next">下一步</button>`;
+    h+=`<div class="sec">${esc(s.sec)}</div>`+s.items.filter(visible).map(qHTML).join('')+`<div class="err" id="err"></div><button class="btn" id="next">下一步</button>`+(canBack()?`<button class="btn ghost" id="back" style="margin-top:10px">上一步</button>`:'')+(st.step>STEPS.findIndex(x=>x.id==='p_you')?`<div class="note" style="margin-top:18px;text-align:center">${esc(DEBRIEF)}</div>`:'');
   }else if(s.kind==='end'){
     h+=endHTML(s);
   }
@@ -293,7 +301,7 @@ function render(){
 function endHTML(s){
   const ok=st.saved[s.id];
   let h=`<h1>${s.screen?'谢谢你！':'全部完成，谢谢你！'}</h1>`;
-  if(s.screen)h+=`<div class="card">这次的问卷主要想听经常收藏自我提升内容的朋友的经历，所以先到这里啦。谢谢你愿意花时间。</div>`;
+  if(s.screen)h+=`<div class="card">这次的问卷主要想听 18 岁以上、平时会收藏方法和技巧的朋友的经历，所以先到这里啦。谢谢你愿意花时间。</div>`;
   else h+=`<div class="card"><b>一个小说明</b><p style="margin-top:6px">原型里「AI 发现的」那几条，是根据你刚才的操作模拟生成的，不是真正的 AI。正式版会由真正的 AI 来写。我们想先知道：如果 AI 这样理解你，你感觉怎么样。</p></div>`;
   h+=`<div class="card" id="saveBox">${ok?'<b style="color:var(--ok)">✅ 你的回答已经提交好了。</b><p class="note" style="margin-top:4px">现在可以关掉这个页面了。</p>':'<span class="note">正在提交…</span>'}</div>`;
   return h;
@@ -342,6 +350,9 @@ function go(target){
   st.step=nx;persist();enter();
 }
 
+function canBack(){const p=STEPS[st.step-1];return !!p&&p.kind==='page'&&STEPS[st.step].kind==='page'}
+function back(){const s=STEPS[st.step];st.qt[s.id]=(st.qt[s.id]||0)+(Date.now()-(st.pageStart||Date.now()));st.ev.push([now(),s.id,'back','']);st.step--;persist();enter()}
+
 /* ========== 答题交互 ========== */
 function valid(s){
   for(const q of s.items.filter(visible)){
@@ -361,11 +372,12 @@ document.addEventListener('click',e=>{
     if(q.type==='radio')st.ans[id]=v;
     else{let a=(st.ans[id]||[]).slice();
       if(a.includes(v))a=a.filter(x=>x!==v);
-      else{if(v==='都不要')a=[];else a=a.filter(x=>x!=='都不要');const lim=q.max||q.exact;if(lim&&a.length>=lim){$('#err').textContent=`最多选 ${lim} 个`;return}a.push(v)}
+      else{const ex=q.excl||'都不要';if(v===ex)a=[];else a=a.filter(x=>x!==ex);const lim=q.max||q.exact;if(lim&&a.length>=lim){$('#err').textContent=`最多选 ${lim} 个`;return}a.push(v)}
       st.ans[id]=a}
     persist();const y=window.scrollY;render();window.scrollTo(0,y);return}
   const sc=e.target.closest('[data-scale]');
   if(sc){st.ans[sc.dataset.scale]=+sc.dataset.v;persist();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(e.target.id==='back'&&canBack()){back();return}
   if(e.target.id==='next'){
     if(s.kind==='page'){const m=valid(s);if(m){$('#err').textContent=m;return}
       if(s.branch){const b=s.branch(st.ans);if(b){go(b);return}}
