@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>From saved to done · Study instrument (English version)</title>
+<style>
+:root{--bg:#F7F4F1;--card:#FFFFFF;--fg:#26231F;--muted:#857F77;--line:#E9E3DC;--pk:#D4537E;--pk-soft:#FBEAF0;--ok:#3F8F65;--bad:#B4553F;--shadow:0 1px 2px rgba(40,30,20,.05),0 6px 20px rgba(40,30,20,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1A18;--card:#272421;--fg:#EFEAE4;--muted:#A69F96;--line:#3A3632;--pk:#E77FA2;--pk-soft:#3A2630;--shadow:none}}
+:root[data-theme="dark"]{--bg:#1C1A18;--card:#272421;--fg:#EFEAE4;--muted:#A69F96;--line:#3A3632;--pk:#E77FA2;--pk-soft:#3A2630;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+#page{max-width:520px;margin:0 auto;padding:18px 16px 40px;min-height:100%}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:4px 0 22px}
+.prog i{display:block;height:100%;background:var(--pk);transition:width .3s}
+.sec{font-size:13px;color:var(--pk);font-weight:600;letter-spacing:.3px;margin-bottom:6px}
+h1{font-size:22px;line-height:1.4;margin-bottom:10px}
+.lead{color:var(--muted);font-size:15px;margin-bottom:18px}
+.q{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.q .qt{font-weight:600;font-size:16px;line-height:1.5}
+.q .hint{color:var(--muted);font-size:13px;margin-top:2px}
+.q .quote{margin-top:10px;padding:10px 12px;border-left:3px solid var(--pk);background:var(--pk-soft);border-radius:8px;font-size:15px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer;line-height:1.45}
+.opt .mk{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.opt.ck .mk{border-radius:5px}
+.opt.on{border-color:var(--pk);background:var(--pk-soft)}
+.opt.on .mk{border-color:var(--pk);background:var(--pk)}
+.opt.on .mk::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.opt.ck.on .mk::after{width:9px;height:5px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.scale{display:flex;gap:6px;margin-top:12px}
+.scale button{flex:1;min-width:0;padding:10px 0;border:1.5px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;font-weight:600}
+.scale button.on{border-color:var(--pk);background:var(--pk);color:#fff}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+textarea,input.tx{width:100%;margin-top:12px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;resize:vertical;min-height:84px;line-height:1.5}
+input.tx{min-height:0}
+textarea:focus,input.tx:focus{outline:none;border-color:var(--pk)}
+.none{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:14px;cursor:pointer}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:14px;background:var(--pk);color:#fff;font-weight:600;font-size:16px;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--pk);border:1.5px solid var(--pk)}
+.err{color:var(--bad);font-size:14px;margin-top:8px;min-height:20px;text-align:center}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+.card{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+ul.dots{padding-left:20px;margin-top:6px}
+/* prototype mode */
+#proto{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:10}
+#proto.show{display:flex}
+#bar{flex:none;max-width:520px;width:100%;margin:0 auto;padding:10px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+#bar .lab{font-size:12px;color:var(--pk);font-weight:600}
+#bar .tk{font-size:15px;line-height:1.5;margin-top:2px}
+#bar .row{display:flex;gap:10px;align-items:center;margin-top:8px}
+#bar .row .btn{margin:0;padding:10px;font-size:15px;flex:1}
+#bar .skip{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;white-space:nowrap}
+#bar .done{color:var(--ok);font-weight:600;font-size:14px;white-space:nowrap}
+#fwrap{flex:1;min-height:0;width:100%;max-width:430px;margin:0 auto;position:relative}
+#frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#F2F2F7}
+@media (min-width:600px){#fwrap{margin:12px auto 16px;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.15)}}
+</style>
+</head>
+<body>
+<div id="page"></div>
+<div id="proto">
+  <div id="bar"></div>
+  <div id="fwrap"><iframe id="frame" title="App prototype" src="app_en.html?embed=1"></iframe></div>
+</div>
+<script src="config.js"></script>
+<script>
+/* ========== Text and questions (English version of the study instrument) ========== */
+const VLABEL=['Version 1','Version 2'];
+const VDESC={a:'opens on a sorted map of your saves',b:'opens on one small step you can do today'};
+const DEBRIEF='Note: the "What the AI noticed" items were simulated from your taps just now. They were not written by a real AI.';
+const TASK={
+  imp:'First, one assumption: this app expects that when you see a method you want to try on RedNote, Bilibili, Douyin and so on, you save it here. Watch what saving looks like. No need to tap anything.',
+  ob:'The app below already holds 11 things "you" saved earlier. First, answer its short opening questions. Just pick what is true for you.',
+  A:'Imagine you just got home from work and have a little free time. Use this app to start one small thing and carry it through to the end.',
+  B1:'A few days ago you saved a method called "Bed is only for sleep". Find it in the app and open it.',
+  B2:'A few days ago you saved a method called "5 minutes of morning sun". Find it in the app and open it.',
+  you:'Tap "You" at the bottom right and look at this page. At the top are a few things the AI noticed from how you just used the app: tap "Right" if they fit, "Not quite" if not. You can also switch the toggles below however you really feel.',
+  lock:'This is what the app\'s reminder looks like on your lock screen. Just take a look.',
+  ret:'Imagine you took 4 days off and opened the app again today. Just take a look.'
+};
+const POS=['Keeps the methods you save neatly organized, so you can find one the moment you need it','Turns the methods you save into one small step you can do right now','Helps you slowly build a habit, without nagging or pressure'];
+const REASONS=['Too many saves, too messy to find when I need one','I don\'t know which step to start with','The method looks too hard or too big','No time, or I forget','Not in the mood or no motivation at the time','Saving it already feels like enough'];
+const FEATS=['Automatically sorting my saves into a map','One small step I can do now, every day','A gentle reminder at the right moment','A small celebration after I finish, in the style I chose','The AI getting to know me and adjusting to fit me','A one-minute weekly recap'];
+const OTHER='Other',NONEOF='None of these appeal to me',YES='Yes';
+const P=(id,q,o)=>Object.assign({id,q},o||{});
+const radio=(id,q,opts,o)=>P(id,q,Object.assign({type:'radio',opts},o));
+const check=(id,q,opts,o)=>P(id,q,Object.assign({type:'check',opts},o));
+const scale=(id,q,n,lo,hi,o)=>P(id,q,Object.assign({type:'scale',n,lo,hi},o));
+const text=(id,q,o)=>P(id,q,Object.assign({type:'text'},o));
+const easeA=id=>scale(id,'How easy was it to start this small thing?',7,'1 Very hard','7 Very easy');
+const easeB=id=>scale(id,'How easy was it to find this method?',7,'1 Very hard','7 Very easy');
+const press=id=>scale(id,'How much pressure did the first screen of this version put on you?',5,'1 None at all','5 A lot');
+const smooth=id=>text(id,'In this version, which step felt smoothest? Where did you pause?',{ph:'A sentence or two'});
+
+const SECS=[
+  ['About you','A little about you first.'],
+  ['Your saving habits','This part asks how you usually save things, how you use what you save, and about a time you tried to keep something up.'],
+  ['Try two versions','Here you will try two very early versions of an app on your phone and do a few small tasks. We are testing the versions, not you.'],
+  ['Compare','This part asks how the two versions compare for you.'],
+  ['AI, reminders and breaks','This part asks how you feel about AI, reminders and taking a break.'],
+  ['Your ideal app','Finally, what would this app ideally look like for you?']];
+function buildSteps(order){
+  const V=[order[0],order[1]];
+  const land=v=>v==='a'?'map':'today';
+  return [
+  {id:'intro',kind:'intro'},
+  {id:'p_me',kind:'page',sec:1,items:[
+    radio('age','Your age',['Under 18','18–24','25–30','31–40','Over 40']),
+    radio('role','You are mainly',['A student','Working','Freelance','Other']),
+    ],
+    branch:a=>a.age==='Under 18'?'screenout':null},
+  {id:'p_q1',kind:'page',sec:2,items:[
+    radio('q1','In the past month, have you saved a method or tip you "want to try later"?',['Almost every day','A few times a week','Now and then','No'],{hint:'e.g. sleep, exercise, study, mood, routine, productivity… screenshots, bookmarks and sending it to yourself all count'})],
+    branch:a=>a.q1==='No'?'p_none':null},
+  {id:'p_q2',kind:'page',sec:2,items:[
+    check('plat','Where do you usually save this kind of content?',['RedNote (Xiaohongshu)','Bilibili','Douyin / TikTok','WeChat articles','Zhihu','Weibo','Other','Nowhere in particular'],{hint:'Pick any',excl:'Nowhere in particular'}),
+    radio('q2','Roughly how many of these saves do you have in total?',['Under 10','10–50','50–200','Over 200','Not sure']),
+    radio('q3','Of these saves, about how many have you actually tried?',['Almost none','A few','About half','Most']),
+    radio('q4','When you want to find a method you saved earlier, you usually…',['Find it quickly','Have to scroll for a while','Often can\'t find it','Almost never go back to look','Other'])]},
+  {id:'p_q5',kind:'page',sec:2,items:[
+    text('q5','What do you do now to actually use what you save?',{hint:'e.g. screenshots, notes, alarms… "nothing special" is a fine answer too',optional:true}),
+    text('q6','The last time you saved a method, what happened afterwards?',{ph:'A sentence or two',optional:true})]},
+  {id:'p_q7',kind:'page',sec:2,items:[
+    text('q7','Think of one method you saved but haven\'t tried yet. What has kept you from starting?',{ph:'A sentence or two'})]},
+  {id:'p_q8',kind:'page',sec:2,items:[
+    check('q8','Which of these sound most like you?',REASONS.concat([OTHER]),{max:2,shuffle:true,hint:'Pick up to 2'})]},
+  {id:'p_q9',kind:'page',sec:2,items:[
+    text('q9','Same method: if you were to start now, what would the first step be?',{none:'I can\'t think of one'})]},
+  {id:'p_habit',kind:'page',sec:2,items:[
+    text('habit','Have you ever tried to keep up a new habit and then stopped partway? How did you get back to it, or what made coming back hard?',{ph:'A sentence or two',optional:true}),
+    radio('hsay','At that moment, which sentence would you most have wanted to hear?',['"It\'s fine, just start small"','"You\'ve already done it 5 times"','Say nothing, let me do it myself','I haven\'t had this experience','Other'])]},
+  {id:'p_app',kind:'page',sec:2,items:[
+    radio('appuse','Have you used check-in, to-do or habit apps before? What happened?',['Still using one','Used it for a while, then stopped opening it','Never used one']),
+    check('apptype','What kind of app?',['To-do list (e.g. TickTick)','Focus (e.g. Forest, Pomodoro)','Fitness (e.g. Keep)','Notes (e.g. Notion, Notes)','Built-in reminders or calendar','Other'],{hint:'Pick any',show:a=>a.appuse==='Still using one'||a.appuse==='Used it for a while, then stopped opening it'}),
+    check('appstop','Why did you stop opening it?',['Forgot to open it','Reminders were annoying','After missing a few days I didn\'t want to go back','It didn\'t really help','It took too much time','Other'],{max:2,hint:'Pick up to 2',show:a=>a.appuse==='Used it for a while, then stopped opening it'})]},
+  {id:'p_pos1',kind:'page',sec:2,items:[
+    radio('pos1','If there were an app, which of these three descriptions makes you most want to try it?',POS.concat([NONEOF]),{shuffle:true})]},
+  {id:'t_imp',kind:'proto',sec:3,lab:'The premise',task:TASK.imp,wait:'manual',min:10,setup:()=>send({cmd:'impdemo'})},
+  {id:'t_ob',kind:'proto',sec:3,lab:'Onboarding',task:TASK.ob,wait:'ob',setup:()=>send({cmd:'init',v:'b'})},
+  {id:'p_like',kind:'page',sec:3,sub:'Onboarding',peek:true,items:[
+    scale('like','Did the last card, "Here\'s how we\'ll support you", sound like you?',5,'1 Not at all','5 Very much')]},
+  {id:'t_A1',kind:'proto',sec:3,ver:0,lab:VLABEL[0]+' · Task 1 of 2',task:TASK.A,wait:'finish',setup:()=>sw(V[0])},
+  {id:'p_A1',kind:'page',sec:3,sub:VLABEL[0],peek:true,items:[easeA('easeA1'),
+    radio('cel','The small celebration when you finished just now felt…',['Quite happy','Pretty nice','Didn\'t matter','A bit unnecessary','Other'])]},
+  {id:'t_B1',kind:'proto',sec:3,ver:0,lab:VLABEL[0]+' · Task 2 of 2',task:TASK.B1,wait:'method:m3',setup:()=>{sw(V[0]);send({cmd:'tab',tab:land(V[0])})}},
+  {id:'p_B1',kind:'page',sec:3,sub:VLABEL[0],peek:true,items:[easeB('easeB1'),press('press1'),smooth('smooth1')]},
+  {id:'i_v2',kind:'info',sec:3,title:'Next, a different version',body:'Below is another version of the same app. Your onboarding answers are remembered, so you won\'t redo them. This time there is just one small task.'},
+  {id:'t_A2',kind:'proto',sec:3,ver:1,lab:VLABEL[1]+' · One small task',task:TASK.A,wait:'finish',setup:()=>sw(V[1])},
+  {id:'p_A2',kind:'page',sec:3,sub:VLABEL[1],peek:true,items:[press('press2')]},
+  {id:'p_cmp',kind:'page',sec:4,peekV:[V[0],V[1]],items:[
+    radio('tonight','If you could open only one of them tonight, which would it be?',[VLABEL[0]+' ('+VDESC[V[0]]+')',VLABEL[1]+' ('+VDESC[V[1]]+')','Either is fine','I wouldn\'t really want to open either']),
+    text('why','Why?',{ph:'A sentence or two'}),
+    text('miss','Is there anything in the other version you\'d miss?',{optional:true})]},
+  {id:'t_you',kind:'proto',sec:5,lab:'The "You" page',task:TASK.you,wait:'manual',min:8,setup:()=>{sw(V[1]);send({cmd:'ins',list:makeIns()});send({cmd:'tab',tab:'you'})}},
+  {id:'p_you',kind:'page',sec:5,sub:'AI and you',peek:true,items:[
+    radio('aifeel','Seeing what the AI noticed, your first reaction was…',['That\'s thoughtful','That\'s accurate','I feel a bit watched','Doesn\'t matter to me','Other']),
+    check('aiuse','To help it understand you better, what would you let the AI use?',['What you do in the app','The one sentence you say after finishing','Busy/free from your calendar (not event details)','Location (checked on the phone only)','Other','None'],{hint:'Pick any'}),
+    radio('obworth','The opening questions in the app were…',['Worth the time','A bit too many','Doesn\'t matter','Other'])]},
+  {id:'t_lock',kind:'proto',sec:5,lab:'Reminders',task:TASK.lock,wait:'manual',min:4,setup:()=>{sw(V[1]);send({cmd:'lock'})}},
+  {id:'p_rem',kind:'page',sec:5,sub:'Reminders',peek:true,items:[
+    radio('remfeel','Seeing a reminder like this, you would…',['Want to do it','Maybe do it','Probably ignore it','Find it a bit intrusive','Other']),
+    radio('remfreq','How often would reminders like this be OK?',['Once a day','A few times a week','Only when I set them','No reminders','Other']),
+    radio('remwho','Who should decide how often you get reminded?',['I set it myself','The AI adjusts it automatically','The AI sets it first, I can change it anytime','Other']),
+    check('remkill','What kind of reminder would you swipe away right away?',['Too frequent','Wrong time','Sounds like nagging','Unrelated to what I\'m doing','Other'],{hint:'Pick any'})]},
+  {id:'t_ret',kind:'proto',sec:5,lab:'After a break',task:TASK.ret,wait:'manual',min:5,setup:()=>{sw(V[1]);send({cmd:'ret'})}},
+  {id:'p_ret',kind:'page',sec:5,sub:'After a break',peek:true,items:[
+    radio('retfeel','After a few days off, if you opened the app and saw "You took 4 days off. Pick up whenever you like.", you would feel closest to…',['Relaxed, want to continue','Neutral','A bit guilty','Less like opening it','Other']),
+    radio('retcmp','Which of these two sentences feels better?',['"You took 4 days off. Pick up whenever you like."','"You haven\'t done it in 4 days."','About the same'])]},
+  {id:'p_pos2',kind:'page',sec:6,items:[
+    radio('pos2','Now that you\'ve used it, look at the three descriptions again. Which makes you most want to use it?',POS.concat([NONEOF]),{shuffle:true}),
+    radio('prog','For tracking how much you\'ve done, which do you prefer?',['Weekly streak: 2 times a week counts, days off don\'t break it','Just a total count, no streaks','Neither, a one-sentence summary is enough','Other']),
+    radio('impway','If you really used this app, how would you most likely get your saves into it?',['Tap "Share" in RedNote or Bilibili and send it straight to the app','Screenshot it, then import in the app','Copy and paste the link','Saving one by one is too much work, unless I can import everything at once','I probably wouldn\'t save things into it','Other'])]},
+  {id:'p_keep',kind:'page',sec:6,items:[
+    check('feat','Which 2 features would most likely keep you using this app a week from now?',FEATS,{exact:2,shuffle:true,hint:'Pick exactly 2'}),
+    radio('keep1','If you could keep only 1 feature, which would it be?',FEATS,{shuffle:true}),
+    check('reopen','If you opened it again tomorrow, the most likely reason would be…',['A reminder','To see yesterday\'s progress','I saved something new','Today\'s small step is easy','Other','I probably wouldn\'t open it again'],{hint:'Pick any',excl:'I probably wouldn\'t open it again'}),
+    text('quit','When would you stop opening it?',{ph:'One sentence',optional:true})]},
+  {id:'p_inv',kind:'page',sec:6,items:[
+    check('keepapp','Is there an app you can\'t bring yourself to delete because of what you\'ve put into it?',['Yes, because of the records or data I\'ve built up','Yes, because of my own themes or settings','Yes, because of a character or pet I\'ve raised in it','Other','No'],{hint:'Pick any',excl:'No'}),
+    radio('buddy','If there were a little companion character (say, a small animal) that celebrates when you finish and keeps you company when you rest, would you want it?',['Really want it','It\'d be fine to have','Doesn\'t matter','Don\'t want it, it\'d feel childish or distracting','Other'],{hint:'This is a new idea that is not in the prototype'})]},
+  {id:'p_pay',kind:'page',sec:6,items:[
+    radio('deposit','One idea: you first put down a deposit, any amount you choose. Each time you come back and log, part of it is refunded; log the agreed number of times and you get all of it back. Done or not done, every log counts. Would you want to try it?',['Yes, it would help me remember to come back','Maybe I\'d try it','No, paying would still feel like pressure','No, I don\'t want to spend money on this','Other'],{hint:'This is a new idea that is not in the prototype'}),
+    radio('depamt','About how much would you set?',['Under ¥5 (~$0.70)','¥5–10','¥10–30','Over ¥30 (~$4)','Depends each time'],{show:a=>a.deposit==='Yes, it would help me remember to come back'||a.deposit==='Maybe I\'d try it'}),
+    check('payfor','If the free plan turned 3 saves a week into steps, which extra features would you most be willing to pay for?',['Unlimited saves turned into steps','Weekly recap','A monthly one-page "user manual for me"','The companion character','Other','I wouldn\'t pay'],{max:2,hint:'Pick up to 2',excl:'I wouldn\'t pay'}),
+    radio('price','What monthly price would feel reasonable?',['Under ¥6 (~$0.85)','¥6–12','¥12–25','Over ¥25 (~$3.50)','Not sure'],{show:a=>(a.payfor||[]).length>0&&!(a.payfor||[]).includes('I wouldn\'t pay')})]},
+  {id:'p_end',kind:'page',sec:6,sub:'Last one',items:[
+    text('more','Anything else you\'d like to say? If you could change just one thing, what would it be?',{optional:true}),
+    radio('follow','Would you be willing to spend 1–2 weeks trying a more complete version and chatting about it now and then?',[YES,'Not for now']),
+    P('contact','If so, leave a way to reach you (email)',{type:'contact',optional:true,hint:'Contact details are stored separately from your answers'})]},
+  {id:'end',kind:'end'},
+  {id:'p_none',kind:'page',sec:'Last question',items:[
+    radio('none_why','You don\'t usually save this kind of content. Which reason is closest?',['I don\'t really watch this kind of content','I either try it right away or just move on','I use another way to keep track (e.g. notes, calendar)','I don\'t think saving it helps much','Other'])],
+    branch:()=>'screenout'},
+  {id:'screenout',kind:'end',screen:true}
+  ];
+}
+
+/* ========== State ========== */
+const LS='s2d-survey-en-v1';
+const QS=new URLSearchParams(location.search);const NOSAVE=QS.has('nosave');
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+let st=null;
+if(QS.has('new'))try{localStorage.removeItem(LS)}catch(e){}
+try{st=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+if(!st||!st.sid)st={sid:(QS.has('test')?'test-':'')+rid(),order:/^(ab|ba)$/.test(QS.get('order')||'')?QS.get('order'):(Math.random()<.5?'ab':'ba'),step:0,ans:{},qt:{},ev:[],tasks:{},pf:null,ob:null,t0:Date.now(),ua:/MicroMessenger/i.test(navigator.userAgent)?'wechat':'other',shuf:{},saved:{}};
+const STEPS=buildSteps(st.order);
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=()=>Date.now()-st.t0;
+
+/* ========== Save to database (English responses go to separate tables) ========== */
+function payload(stage){
+  const a=Object.assign({},st.ans);delete a.contact;
+  return {v:1,lang:'en',order:st.order,versions:{first:st.order[0],second:st.order[1]},ua:st.ua,stage,answers:a,shuffle:st.shuf,page_ms:st.qt,tasks:st.tasks,pf:st.pf,ob:st.ob,inv:invest(),events:st.ev.slice(-800),elapsed_ms:now()};
+}
+function invest(){const p=st.pf||{};return (st.ob&&!st.ob.skipped?1:0)+((p.cel||[]).includes('other')&&(p.celo||'').trim()?1:0)+(p.fl==='custom'?1:0)}
+async function save(stage){
+  const c=window.SURVEY_CONFIG||{};
+  if(NOSAVE||!c.url||!c.key||c.key.indexOf('sb_')!==0)return false;
+  for(let i=0;i<2;i++){
+    try{
+      const r=await fetch(c.url+'/rest/v1/responses_en',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({session_id:st.sid,stage,payload:payload(stage)})});
+      if(r.ok){st.saved[stage]=1;persist();return true}
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,1200));
+  }
+  return false;
+}
+async function saveContact(v){
+  const c=window.SURVEY_CONFIG||{};if(NOSAVE)return false;
+  try{const r=await fetch(c.url+'/rest/v1/contacts_en',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({contact:v.slice(0,200)})});return r.ok}catch(e){return false}
+}
+
+/* ========== Prototype messaging ========== */
+const frame=$('#frame');let ready=false,queue=[];
+function send(m){m.src='survey';if(ready)frame.contentWindow.postMessage(m,'*');else queue.push(m)}
+function sw(v){send({cmd:'switch',v,pf:st.pf})}
+let cur=null,taskDone=false;
+window.addEventListener('message',e=>{
+  const m=e.data||{};if(m.src!=='proto')return;
+  if(m.type==='ready'){ready=true;queue.forEach(q=>frame.contentWindow.postMessage(q,'*'));queue=[];return}
+  const s=STEPS[st.step];if(!s||s.kind!=='proto')return;
+  const T=st.tasks[s.id];
+  if(m.type==='ev'){
+    st.ev.push([now(),s.id,m.a,m.tab]);
+    if(T&&!T.end){T.taps++;if(!T.first)T.first=m.a;if(T.path.length<40)T.path.push(m.a);if(m.a==='start'&&T.start==null)T.start=Date.now()-T.t0;if(m.a==='smaller'||m.a==='tsmaller')T.smaller=(T.smaller||0)+1}
+    persist();
+  }
+  if(m.type==='ob'&&s.wait==='ob'){st.pf=m.pf;st.ob={skipped:!!m.skipped};complete(true)}
+  if(m.type==='finish'&&s.wait==='finish')complete(true);
+  if(m.type==='method'){st.ev.push([now(),s.id,'open:'+m.id,'']);if(s.wait==='method:'+m.id)complete(true)}
+});
+function complete(ok){
+  const s=STEPS[st.step],T=st.tasks[s.id];
+  if(T&&!T.end){T.ok=ok;T.ms=Date.now()-T.t0;T.end=1}
+  taskDone=true;persist();bar();
+}
+
+/* ========== "What the AI noticed" (Wizard of Oz: generated from real taps, disclosed at the end) ========== */
+function makeIns(){
+  const A=['t_A1','t_A2'].map(k=>st.tasks[k]).filter(Boolean);
+  const dir=A.filter(t=>t.first==='start').length;
+  const look=A.filter(t=>t.first&&/^(tab:map|need|method|mv)/.test(t.first)).length;
+  const L=[];
+  if(dir&&dir>=look)L.push(['You prefer to just start',`In ${dir} of your ${A.length} tries just now, the first thing you tapped was "Start"`]);
+  else if(look)L.push(['You like to look at what you saved before starting',`In ${look} of your ${A.length} tries just now, you went to the map first`]);
+  else L.push(['You look around before deciding what to do','Before starting just now, you checked a few places first']);
+  const sm=A.some(t=>t.smaller);
+  const ss=A.map(t=>t.start).filter(x=>x!=null);
+  if(sm)L.push(['Smaller steps suit you better','Just now you tapped "Make it smaller"']);
+  else if(ss.length&&Math.min(...ss)<25000)L.push(['When the step is small, you start fast',`Your fastest start took ${Math.max(1,Math.round(Math.min(...ss)/1000))} s`]);
+  else L.push(['You think it through before starting','You looked for a while before tapping "Start", and that\'s fine too']);
+  const pf=st.pf;
+  if(pf&&pf.when&&pf.when.length)L.push([`"${pf.when[0]}" may be a good time for you`,`In onboarding you picked "${pf.when.join(', ')}"`]);
+  return L;
+}
+
+/* ========== Rendering ========== */
+function progress(){const n=STEPS.findIndex(s=>s.kind==='end');return Math.min(100,Math.round(st.step/n*100))}
+function order(q){
+  if(!q.shuffle)return q.opts.map((o,i)=>i);
+  if(!st.shuf[q.id]){const fixed=[OTHER,NONEOF].includes(q.opts[q.opts.length-1]);const n=fixed?q.opts.length-1:q.opts.length;const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}if(fixed)idx.push(n);st.shuf[q.id]=idx;persist()}
+  return st.shuf[q.id];
+}
+function qHTML(q){
+  const a=st.ans[q.id];
+  let h=`<div class="q" data-q="${q.id}"><div class="qt">${esc(q.q)}${q.optional?' <span class="hint" style="font-weight:400">(optional)</span>':''}</div>${q.hint?`<div class="hint">${esc(q.hint)}</div>`:''}${q.quote?`<div class="quote">${esc(q.quote)}</div>`:''}`;
+  if(q.type==='radio'||q.type==='check'){
+    const ck=q.type==='check';
+    h+=`<div class="opts">${order(q).map(i=>{const o=q.opts[i];const on=ck?(a||[]).includes(o):a===o;return `<button class="opt ${ck?'ck':''} ${on?'on':''}" data-pick="${q.id}" data-v="${esc(o)}"><span class="mk"></span><span>${esc(o)}</span></button>`}).join('')}</div>`;
+    const oth=ck?(a||[]).includes(OTHER):a===OTHER;
+    if(oth)h+=`<input class="tx" data-other="${q.id}" placeholder="Please specify" value="${esc(st.ans[q.id+'_other']||'')}">`;
+  }else if(q.type==='scale'){
+    h+=`<div class="scale">${Array.from({length:q.n},(_,i)=>`<button class="${a===i+1?'on':''}" data-scale="${q.id}" data-v="${i+1}">${i+1}</button>`).join('')}</div><div class="ends"><span>${esc(q.lo)}</span><span>${esc(q.hi)}</span></div>`;
+  }else if(q.type==='text'||q.type==='contact'){
+    const dis=q.none&&a===q.none;
+    if(q.type==='contact')h+=`<input class="tx" data-text="${q.id}" value="${esc(a||'')}" maxlength="100">`;
+    else h+=`<textarea data-text="${q.id}" placeholder="${esc(q.ph||'')}" ${dis?'disabled style="opacity:.4"':''}>${dis?'':esc(a||'')}</textarea>`;
+    if(q.none)h+=`<label class="none"><input type="checkbox" data-none="${q.id}" ${dis?'checked':''}> ${esc(q.none)}</label>`;
+  }
+  return h+'</div>';
+}
+function visible(q){if(q.show&&!q.show(st.ans))return false;return q.id!=='contact'||st.ans.follow===YES}
+function secHead(s){if(typeof s.sec!=='number')return `<div class="sec">${esc(s.sec||'')}</div>`;const [n,d]=SECS[s.sec-1];const first=STEPS.findIndex(x=>x.sec===s.sec)===st.step;
+  return `<div class="sec">Part ${s.sec} of ${SECS.length} · ${esc(n)}${s.sub?' · '+esc(s.sub):''}</div>`+(first?`<div class="lead">${esc(d)}</div>`:'')}
+function render(){
+  const s=STEPS[st.step];
+  $('#proto').classList.toggle('show',s.kind==='proto');
+  if(s.kind==='proto'){$('#page').innerHTML='';return}
+  let h=`<div class="prog"><i style="width:${progress()}%"></i></div>`;
+  if(s.kind==='intro'){
+    h+=`<div class="card" style="border:1.5px dashed var(--pk);background:var(--pk-soft)"><b>English version of the study instrument</b>
+    <p class="note" style="margin-top:6px">The real study ran in Chinese with participants in China (link shared on WeChat). This page is a faithful translation so English-speaking reviewers can take it end to end. Mock content (RedNote, Bilibili, Douyin) reflects the original audience. Answers here are saved to a <b>separate</b> table and are not mixed into the study data. At the end you can open a panel showing exactly what was recorded automatically.</p></div>
+    <div class="sec">About 18 minutes</div><h1>Thanks for helping out!</h1>
+    <div class="card"><p>We're building an app about the methods and tips you save because you "want to try them later".</p>
+    <p style="margin-top:8px">First we'll ask about your saving habits, then you'll try two very early versions. Just answer honestly. <b>Anything that feels clumsy or awkward is exactly what we most want to hear.</b></p>
+    <ul class="dots note" style="margin-top:10px"><li>Best done on a phone. If you leave halfway, reopening the page picks up where you left off.</li><li>We record where you tap in the prototype and how long things take, only to improve the product.</li><li>We don't collect your name. Answers are used only for a CMU course project and won't be made public.</li></ul></div>
+    <button class="btn" id="next">OK, let's start</button><div class="note" style="text-align:center;margin-top:10px">By tapping start, you agree to the above</div>`;
+  }else if(s.kind==='info'){
+    h+=secHead(s)+`<h1>${esc(s.title)}</h1><div class="card">${esc(s.body)}</div><button class="btn" id="next">OK</button>`;
+  }else if(s.kind==='page'){
+    h+=secHead(s)+s.items.filter(visible).map(qHTML).join('')+peekHTML(s)+`<div class="err" id="err"></div><button class="btn" id="next">Next</button>`+(canBack()?`<button class="btn ghost" id="back" style="margin-top:10px">Back</button>`:'')+(st.step>STEPS.findIndex(x=>x.id==='p_you')?`<div class="note" style="margin-top:18px;text-align:center">${esc(DEBRIEF)}</div>`:'');
+  }else if(s.kind==='end'){
+    h+=endHTML(s);
+  }
+  $('#page').innerHTML=h;
+  window.scrollTo(0,0);
+  st.pageStart=Date.now();
+}
+function endHTML(s){
+  const ok=st.saved[s.id];
+  let h=`<h1>${s.screen?'Thank you!':'All done, thank you!'}</h1>`;
+  if(s.screen)h+=`<div class="card">This survey is mainly for people 18 or older who save methods and tips, so this is where it ends for you. Thanks for your time.</div>`;
+  else h+=`<div class="card"><b>A quick note</b><p style="margin-top:6px">The "What the AI noticed" items in the prototype were simulated from your taps. They were not written by a real AI; a real version would be. We first wanted to learn how it feels when an AI reads you this way.</p></div>`;
+  h+=`<div class="card" id="saveBox">${ok?SAVED_OK:'<span class="note">Submitting…</span>'}</div>`;
+  if(!s.screen)h+=dataPanel();
+  return h;
+}
+async function finalize(s){
+  if(st.saved[s.id])return;
+  const ok=await save(s.id);
+  const box=$('#saveBox');if(!box)return;
+  if(ok)box.innerHTML=SAVED_OK;
+  else{
+    const txt=JSON.stringify({sid:st.sid,p:payload(s.id)});
+    box.innerHTML=`<b style="color:var(--bad)">Submission didn't go through</b><p class="note" style="margin-top:4px">Possibly a network issue. Tap "Copy" and send the text to the person who invited you.</p><textarea id="dump" readonly style="min-height:120px;font-size:12px">${esc(txt)}</textarea><button class="btn" id="cp">Copy</button><button class="btn ghost" id="retry">Try submitting again</button>`;
+    $('#cp').onclick=()=>{const t=$('#dump');t.select();let done=false;try{done=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('#cp').textContent='Copied'}).catch(()=>{});if(done)$('#cp').textContent='Copied'};
+    $('#retry').onclick=()=>{box.innerHTML='<span class="note">Submitting…</span>';finalize(s)};
+  }
+}
+
+
+/* ========== End-page panel: what was recorded automatically (for reviewers) ========== */
+const SAVED_OK='<b style="color:var(--ok)">✅ Your answers have been submitted.</b><p class="note" style="margin-top:4px">You can close this page now, or open the panel below to see what was recorded.</p>';
+const MT={m1:'Put the phone down 30 min before bed',m2:'4-7-8 breathing',m3:'Bed is only for sleep',m4:'Write your worries down',m5:'Slow breathing',m6:'10-minute walk',m7:'Read one page a day',m8:'Book by your pillow',m9:'Drink more water',m10:'Stretch',m11:'Morning sun',m12:'White noise before bed'};
+const NT={sleep:'Sleep better',calm:'Feel less anxious',read:'Get back to reading',body:'Take care of my body'};
+const ACT={start:'Start',finish:'Done',smaller:'Make it smaller',tsmaller:'Make it smaller (plan)',confirm:'Confirm step',replace:'Swap method',close:'Close',later:'Do it later',rest:'Rest today',unrest:'Undo rest',add:'+ Save',research:'Research card',prefs:'Support settings',unlock:'Tap notification',tabmv:'What works for me',fbsend:'Send feedback',fbsmall:'Smaller next time',fbkeep:'Keep as is',lock:'Lock-screen preview'};
+function hum(a){
+  if(ACT[a])return ACT[a];
+  const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
+  if(k==='tab')return 'Tab: '+({today:'Today',map:'Map',review:'Review',you:'You'}[v]||v);
+  if(k==='method')return 'Open "'+(MT[v]||v)+'"';
+  if(k==='try')return 'Try "'+(MT[v]||v)+'"';
+  if(k==='need')return 'Open group "'+(NT[v]||v)+'"';
+  if(k==='mv')return 'Map view: '+(v==='useful'?'What works':'What I saved');
+  if(k==='when')return 'When: '+v;
+  if(k==='cue')return 'Cue: '+v;
+  if(k==='en')return 'Energy: '+(['good','so-so','tired'][+v]||v);
+  if(k==='fb')return 'Feedback chip '+(+v+1);
+  if(k.startsWith('ob-'))return 'Onboarding: '+k.slice(3)+(v?' '+v:'');
+  if(k==='ins')return 'AI insight '+(+v.split(':')[0]+1)+': '+({yes:'Right',no:'Not quite'}[v.split(':')[1]]||'undo');
+  if(k==='perm')return 'Toggle '+({loc:'Location',cal:'Calendar',focus:'Focus'}[v]||v);
+  if(k==='imp')return 'Save as '+v;
+  if(k==='imp-done')return 'Keep it for later';
+  if(k==='imp-go')return 'Save it';
+  return a;
+}
+const TLAB={t_imp:'Premise demo',t_ob:'Onboarding',t_A1:'Task A · start a small thing (first version)',t_B1:'Task B · find "Bed is only for sleep" (first version)',t_A2:'Task A · start a small thing (second version)',t_you:'"You" page',t_lock:'Lock-screen reminder',t_ret:'Return after 4 days'};
+const VN={a:'A · map first',b:'B · today first'};
+function dataPanel(){
+  const sec=ms=>ms==null?'–':(ms/1000).toFixed(1)+' s';
+  const rows=Object.keys(TLAB).filter(k=>st.tasks[k]).map(k=>{const T=st.tasks[k];
+    const res=T.ok===true?'<span style="color:var(--ok)">completed</span>':T.ok===false?'<span style="color:var(--bad)">skipped</span>':'–';
+    const path=(T.path||[]).map(hum).map(esc).join(' → ')||'–';
+    return `<div style="border-top:1px solid var(--line);padding:10px 0"><div style="font-weight:600;font-size:14px">${esc(TLAB[k])}${T.ver?` <span class="note">· version ${esc(VN[T.ver])}</span>`:''}</div>
+      <div class="note" style="margin-top:2px">Time on task <b>${sec(T.ms)}</b> · ${res} · taps <b>${T.taps||0}</b>${T.start!=null?` · time to "Start" <b>${sec(T.start)}</b>`:''}${T.smaller?` · "Make it smaller" ×${T.smaller}`:''}</div>
+      <div class="note">First tap: <b>${T.first?esc(hum(T.first)):'–'}</b></div>
+      <div class="note" style="word-break:break-word">Path: ${path}</div></div>`}).join('');
+  const pf=st.pf||{};
+  const pages=Object.entries(st.qt).sort((x,y)=>y[1]-x[1]).slice(0,5).map(([k,v])=>`${esc(k)} ${sec(v)}`).join(' · ');
+  const raw=esc(JSON.stringify(payload('end'),null,1));
+  return `<details class="card" id="dataPanel"><summary style="cursor:pointer;font-weight:600">For reviewers: what this session recorded automatically</summary>
+    <p class="note" style="margin-top:8px">Nothing below was typed by you; it was logged in the background while you used the prototype. Your order was <b>${esc(VN[st.order[0]])}</b> first, then <b>${esc(VN[st.order[1]])}</b> (counterbalanced).</p>
+    <div class="note" style="margin-top:8px;line-height:1.7"><b>Why each measure:</b><br>
+      • <b>Time on task</b> and <b>completed / skipped</b>: efficiency and effectiveness of each version for the same task.<br>
+      • <b>First tap</b>: a first-click test. Does the first screen point people to the right place to start (Start button) or to look around (Map)?<br>
+      • <b>Path</b>: every tap in order, to spot detours and dead ends.<br>
+      • <b>Time to "Start"</b>: how long people hesitate before acting.<br>
+      • <b>"Make it smaller"</b>: whether people use step-shrinking at all.<br>
+      • These are behaviour, so they can be checked against what people later say (ease, pressure, preference).</div>
+    ${rows}
+    <div style="border-top:1px solid var(--line);padding:10px 0" class="note"><b>Onboarding choices</b> (${st.ob&&st.ob.skipped?'skipped, defaults used':'answered'}): review style ${esc(pf.type||'–')} · celebration ${esc((pf.cel||[]).join(', ')||'–')} · reminder tone ${esc(pf.tone||'–')} · free time ${esc((pf.when||[]).join(', ')||'–')}<br>
+      <b>Setup effort score</b> (customisations made, 0–3): ${invest()}<br>
+      <b>Total time</b> ${sec(now())} · <b>logged events</b> ${st.ev.length}<br>
+      <b>Longest pages</b>: ${pages||'–'}</div>
+    <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Show the raw record that was saved (JSON)</summary><textarea readonly style="min-height:220px;font:11px/1.4 ui-monospace,Menlo,monospace">${raw}</textarea></details>
+  </details>`;
+}
+
+/* ========== Task bar ========== */
+let minTimer=null;
+function bar(){
+  const s=STEPS[st.step];if(s.kind!=='proto')return;
+  let btns='';
+  if(taskDone)btns=`<span class="done">✓ Done</span><button class="btn" id="tnext">Continue</button>`;
+  else if(s.wait==='manual'){const T=st.tasks[s.id];const left=Math.max(0,Math.ceil(((s.min||0)*1000-(Date.now()-T.t0))/1000));
+    btns=`<button class="btn" id="tnext" ${left?'disabled':''}>${left?`Take a look (${left})`:'Seen it, continue'}</button>`;
+    clearTimeout(minTimer);if(left)minTimer=setTimeout(bar,1000)}
+  else if(s.wait==='ob')btns='';
+  else btns=`<span style="flex:1"></span><button class="skip" id="tskip">Can't do it, skip</button>`;
+  $('#bar').innerHTML=`<div class="lab">Part ${s.sec} of ${SECS.length} · ${esc(s.lab)}</div><div class="tk">${esc(s.task)}</div><div class="row">${btns}</div>`;
+  const n=$('#tnext');if(n)n.onclick=()=>{if(s.wait==='manual'){const T=st.tasks[s.id];if(T&&!T.end){T.ok=true;T.ms=Date.now()-T.t0;T.end=1}}go()};
+  const k=$('#tskip');if(k)k.onclick=()=>{if(confirm('Skip this task? Skipping is completely fine.')){complete(false);go()}};
+}
+function enter(){
+  const s=STEPS[st.step];taskDone=false;
+  if(s.kind==='proto'){
+    if(!st.tasks[s.id]||st.tasks[s.id].end){st.tasks[s.id]={t0:Date.now(),taps:0,first:null,path:[],start:null,ok:null,ms:null,ver:s.ver!=null?st.order[s.ver]:null}}
+    else st.tasks[s.id].t0=Date.now()-(st.tasks[s.id].ms||0);
+    s.setup();persist();render();bar();
+  }else{render();if(s.kind==='end')finalize(s)}
+}
+function go(target){
+  const s=STEPS[st.step];
+  if(s.kind==='page'||s.kind==='intro'||s.kind==='info')st.qt[s.id]=(st.qt[s.id]||0)+(Date.now()-(st.pageStart||Date.now()));
+  if(s.kind!=='intro')save(s.id);
+  const nx=target?STEPS.findIndex(x=>x.id===target):st.step+1;
+  st.step=nx;persist();enter();
+}
+
+function peekHTML(s){
+  if(s.peekV)return `<div style="display:flex;gap:8px;margin:-2px 0 10px">${s.peekV.map((v,i)=>`<button class="btn ghost" data-peek="${i}" style="margin:0;padding:10px;font-size:14px">Look at ${VLABEL[i]} again</button>`).join('')}</div>`;
+  if(s.peek)return `<button class="btn ghost" data-peek="-1" style="margin:0 0 10px;padding:10px;font-size:14px">Look at the last screen again</button>`;
+  return '';
+}
+function peek(i){
+  const s=STEPS[st.step];st.ev.push([now(),s.id,'peek',String(i)]);persist();
+  if(i>=0){const v=s.peekV[i];sw(v);send({cmd:'tab',tab:v==='a'?'map':'today'})}
+  $('#bar').innerHTML=`<div class="lab">Looking back · just looking, not recorded as a task</div><div class="tk">${i>=0?esc(VLABEL[i])+': '+esc(VDESC[s.peekV[i]]):'This is the screen you just saw.'}</div><div class="row"><button class="btn" id="unpeek">Back to the questions</button></div>`;
+  $('#proto').classList.add('show');st.peekY=window.scrollY;
+  $('#unpeek').onclick=()=>{$('#proto').classList.remove('show');window.scrollTo(0,st.peekY||0)};
+}
+function canBack(){const p=STEPS[st.step-1];return !!p&&p.kind==='page'&&STEPS[st.step].kind==='page'}
+function back(){const s=STEPS[st.step];st.qt[s.id]=(st.qt[s.id]||0)+(Date.now()-(st.pageStart||Date.now()));st.ev.push([now(),s.id,'back','']);st.step--;persist();enter()}
+
+/* ========== Answering ========== */
+function valid(s){
+  for(const q of s.items.filter(visible)){
+    const a=st.ans[q.id];
+    if(q.optional)continue;
+    const empty=a==null||a===''||(Array.isArray(a)&&!a.length);
+    if(empty)return 'Some questions are still unanswered';
+    if(q.exact&&a.length!==q.exact)return `"${q.q.slice(0,24)}…": please pick ${q.exact}`;
+    if((q.type==='radio'&&a===OTHER)||(q.type==='check'&&a.includes(OTHER))){if(!(st.ans[q.id+'_other']||'').trim())return 'If you picked "Other", please say what it is';}
+  }
+  return '';
+}
+document.addEventListener('click',e=>{
+  const s=STEPS[st.step];
+  const pk=e.target.closest('[data-pick]');
+  if(pk){const id=pk.dataset.pick,v=pk.dataset.v,q=s.items.find(x=>x.id===id);
+    if(q.type==='radio')st.ans[id]=v;
+    else{let a=(st.ans[id]||[]).slice();
+      if(a.includes(v))a=a.filter(x=>x!==v);
+      else{const ex=q.excl||'None';if(v===ex)a=[];else a=a.filter(x=>x!==ex);const lim=q.max||q.exact;if(lim&&a.length>=lim){$('#err').textContent=`Pick up to ${lim}`;return}a.push(v)}
+      st.ans[id]=a}
+    persist();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const sc=e.target.closest('[data-scale]');
+  if(sc){st.ans[sc.dataset.scale]=+sc.dataset.v;persist();const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const pv=e.target.closest('[data-peek]');if(pv){peek(+pv.dataset.peek);return}
+  if(e.target.id==='back'&&canBack()){back();return}
+  if(e.target.id==='next'){
+    if(s.kind==='page'){const m=valid(s);if(m){$('#err').textContent=m;return}
+      if(s.branch){const b=s.branch(st.ans);if(b){go(b);return}}
+      if(s.id==='p_end'&&st.ans.follow===YES&&(st.ans.contact||'').trim()&&!st.contactSent){st.contactSent=1;saveContact(st.ans.contact.trim())}
+    }
+    go();
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.text){st.ans[t.dataset.text]=t.value;persist()}
+  if(t.dataset.other){st.ans[t.dataset.other+'_other']=t.value;persist()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.none){const s=STEPS[st.step],q=s.items.find(x=>x.id===t.dataset.none);st.ans[q.id]=t.checked?q.none:'';persist();const y=window.scrollY;render();window.scrollTo(0,y)}
+});
+
+window.__S=()=>({step:STEPS[st.step].id,kind:STEPS[st.step].kind,done:taskDone,st});
+enter();
+</script>
+</body>
+</html>

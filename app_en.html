@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>From saved to done · Prototype (English)</title>
+<style>
+:root{--pk:#D4537E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E9EE;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:#1C1C1E;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 12px 36px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:12px;color:#6E6E73;max-width:520px}
+.ctrl button{border:1px solid #D1D1D6;background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;color:#1C1C1E;cursor:pointer}
+.ctrl button.on{background:#1C1C1E;color:#fff;border-color:#1C1C1E}
+.phone{width:375px;height:780px;border-radius:50px;background:#111;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;background:#F2F2F7}
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px 0 32px;font-size:14px;font-weight:600;z-index:25;background:transparent}
+.scroll{position:absolute;top:44px;bottom:0;left:0;right:0;overflow-y:auto;padding:4px 16px 104px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;height:32px}
+.date{font-size:12px;color:#8E8E93;font-weight:500;letter-spacing:.3px}
+.ibtn{width:30px;height:30px;border-radius:50%;background:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--pk)}
+h1{font-size:26px;font-weight:700;letter-spacing:.3px;margin:0 0 12px}
+.sub{font-size:13px;color:#8E8E93;margin:-6px 0 14px}
+.card{background:#fff;border-radius:14px;padding:13px 15px;margin-bottom:12px}
+.ch{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.ch .r{margin-left:auto;font-weight:400;color:#8E8E93;display:flex;align-items:center;gap:3px;font-size:12px}
+.big{font-size:17px;font-weight:600;margin:9px 0 3px;line-height:1.4}
+.p{font-size:15px;line-height:1.5}
+.muted{color:#8E8E93;font-size:13px;line-height:1.5}
+.src{display:flex;align-items:center;gap:6px;font-size:12px;color:#8E8E93;margin-top:8px}
+.tagsrc{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px}
+.btn{width:100%;border:none;border-radius:12px;padding:12px;font-size:15px;font-weight:600;background:var(--pk);color:#fff;display:flex;justify-content:center;align-items:center;gap:6px;cursor:pointer;text-decoration:none}
+.btn.sec{background:#F2F2F7;color:#1C1C1E}
+.card .btn.sec{background:#F2F2F7}
+.sheet>.btn.sec{background:#fff}
+.btn.ghost{background:none;color:var(--pk);font-weight:500;padding:12px 8px 4px}
+.row2{display:flex;gap:8px}
+.links{display:flex;justify-content:center;gap:22px;margin-top:8px}
+.lk{background:none;border:none;color:#8E8E93;font-size:13px;cursor:pointer;padding:4px}
+.rs{display:flex;align-items:center;gap:6px;width:100%;margin-top:12px;border:none;background:#EAF6F0;color:#2E7D5B;font-size:13px;padding:9px 11px;border-radius:10px;cursor:pointer;text-align:left;line-height:1.4}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:80px;background:rgba(249,249,249,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid rgba(0,0,0,.12);display:grid;grid-template-columns:repeat(4,1fr);padding-top:7px;z-index:6}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:#9A9AA0;background:none;border:none;cursor:pointer;height:44px}
+.tab.on{color:var(--pk)}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:128px;height:5px;border-radius:3px;background:#1C1C1E;z-index:50}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid #E5E5EA;cursor:pointer}
+.list .it:first-child{border-top:none}
+.pill{font-size:11px;font-weight:500;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.needh{display:flex;align-items:center;gap:12px;padding:12px 15px;cursor:pointer}
+.dot{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.new{font-size:10px;font-weight:600;color:#fff;background:var(--pk);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.sw{position:absolute;inset:0;background:rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.sw.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F2F2F7;border-radius:14px 14px 0 0;padding:8px 16px 34px;max-height:90%;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+.sw.show .sheet{transform:none}
+.sheet.full{top:0;border-radius:0;max-height:none;padding-top:54px}
+.full .grab{display:none}
+.grab{width:36px;height:5px;border-radius:3px;background:#C7C7CC;margin:0 auto 10px}
+.sh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:30px}
+.sh-h b{font-size:16px;font-weight:600}
+.x{width:28px;height:28px;border-radius:50%;background:#E3E3E8;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8E8E93}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:none;background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;color:#1C1C1E}
+.chip.g{background:#F2F2F7}
+.q{font-size:19px;font-weight:600;margin:4px 0 14px;line-height:1.4}
+.seg{display:flex;background:#E3E3E8;border-radius:9px;padding:2px;margin-bottom:14px}
+.seg button{flex:1;border:none;background:none;padding:6px;font-size:13px;font-weight:500;border-radius:7px;cursor:pointer;color:#1C1C1E}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.toast{position:absolute;top:52px;left:50%;transform:translate(-50%,-16px);background:rgba(28,28,30,.9);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;opacity:0;transition:.3s;z-index:40;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.lub{display:inline-flex;animation:lb .95s ease-out}
+@keyframes lb{0%{transform:scale(1)}12%{transform:scale(1.35)}24%{transform:scale(.95)}36%{transform:scale(1.22)}55%,100%{transform:scale(1)}}
+.pet{position:absolute;top:-16px;height:9px;border-radius:50% 50% 50% 0;pointer-events:none;z-index:30;opacity:0;animation:fa 2.4s ease-in forwards}
+@keyframes fa{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),560px) rotate(260deg)}}
+.timer{font-size:42px;font-weight:300;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0 2px;letter-spacing:1px}
+.num{font-size:32px;font-weight:700;letter-spacing:-.3px}
+.unit{font-size:14px;color:#8E8E93;font-weight:500;margin-left:3px}
+.tx{width:100%;border:none;background:#fff;border-radius:12px;padding:11px 13px;font-size:15px;font-family:inherit;outline:none;color:#1C1C1E;resize:none}
+.tx.g{background:#F2F2F7}
+.sendb{width:42px;height:42px;flex-shrink:0;border:none;border-radius:50%;background:var(--pk);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bub{background:#F2F2F7;border-radius:14px 14px 14px 4px;padding:10px 13px;font-size:14px;line-height:1.55;margin-top:8px}
+.me{background:var(--pk);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 13px;font-size:14px;margin:12px 0 0 auto;width:fit-content;max-width:80%}
+.okc{width:60px;height:60px;border-radius:50%;background:#FBEAF0;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.drop{width:100%;height:130px;border:1.5px dashed #C7C7CC;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-bottom:16px;cursor:pointer;font-size:14px;color:#1C1C1E}
+.steps .s{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:15px;color:#8E8E93}
+.steps .s.ok{color:#1C1C1E}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid #E5E5EA;border-top-color:var(--pk);animation:sp .8s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pc{width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px #E5E5EA;cursor:pointer;padding:0}
+.pc.on{box-shadow:0 0 0 2px #1C1C1E}
+.breath{width:150px;height:150px;border-radius:50%;background:#E4E2FB;margin:24px auto;animation:br 10s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.62)}50%{transform:scale(1)}}
+.chip.on{background:var(--pk);color:#fff}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid transparent;border-radius:14px;padding:13px 15px;margin-bottom:10px;cursor:pointer;font-size:15px;color:#1C1C1E;line-height:1.45}
+.opt.on{border-color:var(--pk);background:#FFF7FA}
+.opt.g{background:#F2F2F7;font-size:14px;padding:11px 13px;margin-bottom:8px}
+.opt small{display:block;color:#8E8E93;font-size:12px;margin-top:2px}
+.obp{display:flex;gap:5px;justify-content:center;margin-bottom:22px}.obp i{width:22px;height:4px;border-radius:2px;background:#D1D1D6}.obp i.on{background:var(--pk)}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ft{border:1.5px solid transparent;border-radius:14px;background:#fff;padding:12px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:#1C1C1E}
+.ft.on{border-color:var(--pk)}
+.obb{position:absolute;left:16px;right:16px;bottom:40px}
+.beat{display:flex;justify-content:center;margin:20px 0 10px;animation:bt 4s ease-in-out infinite}
+@keyframes bt{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.okc.calm{animation:cf 1.2s ease-out}@keyframes cf{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}
+.pop{display:inline-block;animation:pp .6s ease-out}@keyframes pp{0%{transform:scale(1)}40%{transform:scale(1.25);color:var(--pk)}100%{transform:scale(1)}}
+.bar{height:8px;border-radius:4px;background:#F2F2F7;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--pk);border-radius:4px}
+.lock{position:absolute;inset:0;z-index:26;background:linear-gradient(165deg,#3B3F5C,#7D6890 55%,#D9A5B3);color:#fff;padding:64px 12px 0;text-align:center;cursor:pointer}
+.noti{background:rgba(255,255,255,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#1C1C1E;border-radius:18px;padding:12px 13px;text-align:left;display:flex;gap:10px;margin-top:210px}
+.appic{width:36px;height:36px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tg{width:46px;height:28px;border-radius:14px;background:#E5E5EA;border:none;position:relative;cursor:pointer;flex-shrink:0;transition:.2s}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.tg.on{background:#34C759}.tg.on::after{left:20px}
+.yn{border:none;border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;background:#F2F2F7;color:#1C1C1E}
+.yn.on{background:#EEEDFE;color:#534AB7}
+.ai{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;color:#7F77DD;background:#F1EFFD;border-radius:999px;padding:1px 6px}
+.ref{font-size:11px;color:#AEAEB2;margin-top:6px;font-style:italic}
+@media (max-width:420px){.stage{padding:0;gap:0}.ctrl{padding:8px}.phone{width:100vw;height:100svh;border-radius:0;padding:0;box-shadow:none}.screen{border-radius:0}}
+body.embed{background:#F2F2F7}body.embed .stage{padding:0;gap:0;min-height:0;height:100vh}body.embed .ctrl,body.embed .sb,body.embed .home{display:none}body.embed .phone{width:100%;height:100vh;border-radius:0;padding:0;box-shadow:none;background:#F2F2F7}body.embed .screen{border-radius:0}body.embed .scroll{top:0;padding-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="ctrl" id="ctrl"></div>
+  <div class="phone"><div class="screen" id="screen">
+    <div class="sb"><span>9:41</span><span style="display:flex;gap:5px;align-items:center"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#1C1C1E" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="1.8"/><rect x="22.5" y="4" width="1.5" height="4" rx=".7" opacity=".4"/></svg></span></div>
+    <div class="scroll" id="sc"></div>
+    <div id="tb"></div>
+    <div class="sw" id="sw"><div class="sheet" id="sheet"></div></div>
+    <div class="toast" id="toast"></div>
+    <div class="home"></div>
+  </div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const P={
+plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+map:'<path d="M3 6.5l6-3 6 3 6-3v14l-6 3-6-3-6 3z"/><path d="M9 3.5v14M15 6.5v14"/>',
+chart:'<path d="M5 20v-6M12 20V6M19 20v-10"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
+leaf:'<path d="M5 19C5 10 11 5 20 5c0 9-5 14-14 14"/><path d="M5 19l7-7"/>',
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+book:'<path d="M4 5.5A2 2 0 0 1 6 4h13v14H6a2 2 0 0 0-2 2z"/><path d="M4 20V5.5"/>',
+drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+x:'<path d="M7 7l10 10M17 7L7 17"/>',
+bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z"/>',
+wand:'<path d="M4 20L15 9"/><path d="M15 4v2M20 9h-2M18.5 5.5l-1.4 1.4"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.8 4-6 7.5-6s6.7 2.2 7.5 6"/>',
+lockic:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
+pin:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+moonf:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+};
+function ic(n,s=18,c='currentColor',w=2){return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`}
+function heart(s=16,c='#D4537E'){return `<svg width="${s}" height="${Math.round(s*22/24)}" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 16 1 12 1 7a5.5 5.5 0 0 1 11-1 5.5 5.5 0 0 1 11 1c0 5-4 9-11 14z" fill="${c}"/></svg>`}
+
+const NEEDS=[
+ {id:'sleep',name:'Sleep better',color:'#7F77DD',bg:'#EEEDFE',icon:'moon',methods:['m1','m2','m3']},
+ {id:'calm',name:'Feel less anxious',color:'#3FA77A',bg:'#E3F4EC',icon:'leaf',methods:['m4','m5','m6']},
+ {id:'read',name:'Get back to reading',color:'#D4537E',bg:'#FBEAF0',icon:'book',methods:['m7','m8']},
+ {id:'body',name:'Take care of my body',color:'#378ADD',bg:'#E6F1FB',icon:'drop',methods:['m9','m10','m11']}
+];
+const M={
+ m1:{t:'Put the phone down 30 min before bed',src:'RedNote',who:'@earlysleeper',sum:'Charge your phone outside the bedroom. Read a paper book or just zone out before bed.',steps:['Leave the phone in the living room 30 min before bed','Put the phone out of reach 10 min before bed','Move the charger where you can\'t reach it from bed'],min:1},
+ m2:{t:'4-7-8 breathing',src:'Bilibili',who:'Sleep science creator',sum:'Breathe in 4 s, hold 7 s, breathe out 8 s. Repeat 4 rounds.',steps:['Do 4 rounds of 4-7-8 breathing','Do 2 rounds of 4-7-8 breathing','Take one slow, long breath out'],min:2},
+ m3:{t:'Bed is only for sleep',src:'Note',who:'Your own note',sum:'No scrolling or work in bed, so your body learns: bed = sleep.',steps:['No phone in bed tonight','Put the phone down before getting into bed','Sit on the edge of the bed to use the phone'],min:1},
+ m4:{t:'Write your worries down',src:'RedNote',who:'@counselor_lin',sum:'Spend 5 minutes writing down everything you\'re worried about, then close the notebook.',steps:['Write about your worries for 5 min','Write down one worry','Open Notes, write one word'],min:5},
+ m5:{t:'Slow breathing: 6 breaths a minute',src:'Douyin',who:'@breathwork',sum:'Breathe in 5 s, out 5 s: about 6 breaths a minute.',steps:['Breathe slowly for 2 min','Take 6 slow breaths','Take one slow, long breath out'],min:2},
+ m6:{t:'Go for a 10-minute walk',src:'Bilibili',who:'Outdoor walk vlogger',sum:'Walk without a destination and notice what\'s around you.',steps:['Go out for a 10-min walk','Walk once around the building','Look out the window for 1 min'],min:10},
+ m7:{t:'Read one page a day',src:'RedNote',who:'Notes on "The 5-Minute Rule"',sum:'So small it\'s hard to fail: read just one page a day, more if you feel like it.',steps:['Read one page, just one','Read one paragraph','Leave the book open on your desk'],min:2},
+ m8:{t:'Keep a book by your pillow',src:'Note',who:'Your own note',sum:'Put the book where you\'ll see it most easily.',steps:['Put a book by your pillow','Take a book off the shelf','Pick the book you want to read'],min:1},
+ m9:{t:'Drink more water at work',src:'Douyin',who:'@dietitian_ran',sum:'Keep your cup in sight and take a sip every time you stand up.',steps:['Finish a glass of water','Take three sips of water','Fill your cup and put it on the desk'],min:1},
+ m10:{t:'Stretch after sitting too long',src:'Bilibili',who:'Office stretches',sum:'For every hour of sitting, stand up and stretch for 1 minute.',steps:['Stand up and stretch for 1 min','Stand up and stretch once','Roll your shoulders in your chair'],min:1},
+ m11:{t:'5 minutes of morning sun',src:'RedNote',who:'@routine_diary',sum:'After getting up, get some sun by the window or outside to help your body wake up.',steps:['Get 5 min of sun outside','Stand in the sun by the window for 2 min','Open the curtains when you get up'],min:5},
+ m12:{t:'10 minutes of white noise before bed',src:'RedNote',who:'@sleepsounds',sum:'Pick rain or ocean waves and set a 10-minute timer.',steps:['Listen to white noise for 10 min before bed','Listen to rain for 3 min','Set white noise on a bedtime timer'],min:10}
+};
+const SRC={'RedNote':['#FF2442','#FFECEF'],'Bilibili':['#0A9FD0','#E5F6FC'],'Douyin':['#1C1C1E','#EEEEF0'],'Note':['#6E6E73','#F2F2F7']};
+const WHEN=['Morning','Work breaks','After getting home','Before bed'];
+const TRIG={'Morning':'I get up in the morning','Work breaks':'I stand up during work','After getting home':'I get home and put my bag down','Before bed':'I brush my teeth before bed'};
+const ENERGY=['Pretty good','So-so','A bit tired'];
+const FB=['Pretty easy','A bit hard, but I did it','Better than I expected'];
+const PETALS=[['#ED93B1','Sakura pink'],['#FAC775','Apricot'],['#AFA9EC','Lavender'],['#9FE1CB','Mint'],['#F5F0E6','Gardenia white']];
+const FLOWERS=[{k:'sakura',n:'Cherry blossom',pal:['#F4B6C8','#ED93B1','#FBE3EA'],c:'#F4B6C8',ctr:'#E07A9A',bg:'#FDF1F4'},
+ {k:'rose',n:'Rose',pal:['#D9435E','#E8778B','#F5B5C0'],shape:'rose',c:'#E2546E',c2:'#C23452',bg:'#FDEFF2'},
+ {k:'tulip',n:'Tulip',pal:['#F08A4B','#F6B26B','#F9D3A8'],shape:'tulip',c:'#F08A4B',c2:'#5BA36B',bg:'#FFF3EA'},
+ {k:'sun',n:'Sunflower',pal:['#F6C445','#F2A93B','#FBE7A1'],c:'#F6C445',ctr:'#8A5A2B',bg:'#FFF8E6'},
+ {k:'lav',n:'Lavender',pal:['#AFA9EC','#8C84DB','#D9D5F7'],c:'#AFA9EC',ctr:'#6F67CC',bg:'#F3F2FD'},
+ {k:'ginkgo',n:'Ginkgo leaf',pal:['#E9C46A','#D4A72C','#F2DE9B'],shape:'leaf',leaf:true,c:'#E2B93B',bg:'#FBF6E4'},
+ {k:'photo',n:'My photo',pal:['#E8A87C','#F3C9A5','#C38D9E'],photo:true}];
+let CUSTOM=null;
+const fl=k=>(k==='custom'&&CUSTOM)||FLOWERS.find(f=>f.k===k)||FLOWERS[0];
+function aiFlower(name){
+ const t=name.trim();if(!t)return null;
+ const R=[[/hydrangea/i,['#8FA8E8','#B7A6E8','#DCE3FA'],0],[/pothos|leaf|grass|tree|bamboo|mint|fern|succulent|plant|monstera|fig|ivy/i,['#6FBF73','#9ED39F','#CDEBC9'],1],[/osmanthus|forsythia|wintersweet|marigold/i,['#F2B33D','#F7CF6E','#FBE6AE'],0],[/jasmine|gardenia|lily|white/i,['#F7F3EA','#EFE6D2','#E3D7BC'],0],[/rose|peony/i,['#D9435E','#E8778B','#F5B5C0'],0],[/lotus|water ?lily/i,['#F29CB6','#F7C4D3','#9CCB9E'],0],[/daisy/i,['#FFFFFF','#F6E7A8','#F2D16B'],0]];
+ let pal=['#F2A7B9','#F7C6A3','#C9B8EE'],leaf=false;
+ for(const [re,pp,lf] of R)if(re.test(t)){pal=pp;leaf=!!lf;break}
+ return {k:'custom',n:t,pal,c:pal[0],ctr:pal[1],bg:'#F7F7F9',leaf,shape:leaf?'leaf':'',ai:true};
+}
+function flower(f,s=56){
+ if(f.photo)return `<div style="width:${s}px;height:${s}px;border-radius:12px;background:linear-gradient(135deg,#F3C9A5,#E8A87C 50%,#C38D9E);display:flex;align-items:center;justify-content:center">${ic('image',Math.round(s*.4),'#fff',1.8)}</div>`;
+ let p='';
+ if(f.shape==='rose')p=`<circle cx="32" cy="32" r="17" fill="${f.c}"/><path d="M32 18a14 14 0 0 1 12 14" stroke="${f.c2}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="11" fill="${f.pal[1]}"/><path d="M27 31a6 6 0 0 1 10-3" stroke="${f.c2}" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="33" r="4" fill="${f.c2}"/>`;
+ else if(f.shape==='tulip')p=`<path d="M32 56V36" stroke="${f.c2}" stroke-width="3" stroke-linecap="round"/><path d="M32 46c-6-1-9-5-10-9 5 0 8 3 10 9z" fill="${f.c2}"/><path d="M20 18c2 8 3 18 12 18s10-10 12-18c-4 3-7 5-8 9-1-6-2-9-4-12-2 3-3 6-4 12-1-4-4-6-8-9z" fill="${f.c}"/>`;
+ else if(f.shape==='leaf')p=`<path d="M32 52V36" stroke="${f.pal[1]}" stroke-width="3" stroke-linecap="round"/><path d="M32 37C24 37 14 30 14 18c6-2 12 2 18 9 6-7 12-11 18-9 0 12-10 19-18 19z" fill="${f.c}"/><path d="M32 37l-2-12M32 37l2-12M32 37l-8-10M32 37l8-10" stroke="${f.pal[1]}" stroke-width="1.2" opacity=".6"/>`;
+ else{for(let i=0;i<5;i++)p+=`<ellipse cx="32" cy="19" rx="9" ry="13" fill="${f.c}" transform="rotate(${i*72} 32 32)"/>`;p+=`<circle cx="32" cy="32" r="7" fill="${f.ctr}"/>`}
+ return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="${f.bg}"/>${p}</svg>`}
+function flPicker(pre,cur,cols){
+ const list=[...FLOWERS.filter(f=>!f.photo),...(CUSTOM?[CUSTOM]:[]),FLOWERS.find(f=>f.photo)];
+ return `<div class="fl" style="grid-template-columns:repeat(${cols},1fr);gap:8px">${list.map(x=>`<button class="ft ${cur===x.k?'on':''}" style="padding:9px 4px;${pre==='pf'?'background:#F7F7F9':''}" data-a="${pre}-fl:${x.k}">${flower(x,cols>3?40:48)}<span style="font-size:12px">${x.photo?'Upload photo':x.n}</span>${x.ai?'<span class="ai">'+ic('spark',9,'currentColor',2.4)+'AI-made</span>':''}</button>`).join('')}</div>
+ <div style="display:flex;gap:8px;margin-top:12px"><input class="tx ${pre==='pf'?'g':''}" id="${pre}-cust" placeholder="Name a flower or plant you like, e.g. hydrangea, pothos" aria-label="Name a flower or plant you like"><button class="sendb" data-a="${pre}-gen" aria-label="Generate">${ic('spark',17,'#fff',2.2)}</button></div>
+ <div class="muted" style="display:flex;align-items:center;gap:7px;margin-top:12px;flex-wrap:wrap">${fl(cur).leaf?'Leaves will fall when you celebrate ·':'Colors used'}${fl(cur).pal.map(c=>`<span style="width:16px;height:16px;border-radius:50%;background:${c};box-shadow:0 0 0 .5px rgba(0,0,0,.12)"></span>`).join('')}</div>`}
+const OBQ=[
+ {k:'type',q:'When you open the app after a few days away, what would you rather see?',o:[['prog','How many times I\'ve done it in total','And how far I am from the next small goal'],['calm','Just a "Welcome back"','No need to mention the past'],['straight','Just give me today\'s small step','Open it and there\'s the thing to do']]},
+ {k:'cel',q:'When you finish a small thing, how do you like to celebrate?',o:[['petal','Petals gently falling',''],['check','A quiet check mark',''],['word','A warm sentence',''],['num','Watching the number go up',''],['other','Something else, I\'ll write it','']]},
+ {k:'tone',q:'When we remind you, how should it sound?',o:[['friend','Like a friend gently asking','"Home now? Want to read a page? Any amount counts."'],['direct','Short and direct','"Read one page, just one · about 2 min"'],['none','No reminders, I\'ll do it myself','The app will stay quiet']]},
+ {k:'when',q:'When do you usually have a bit of free time?',multi:true}];
+const LBL={cel:{petal:'Petals falling',check:'A quiet check mark',word:'A warm sentence',num:'Number going up'},type:{prog:'See my progress',calm:'Keep it quiet',straight:'Just start'},tone:{friend:'Like a friend asking',direct:'Short and direct',none:'No reminders'}};
+const DEF={type:'calm',cel:['petal'],tone:'friend',when:['After getting home'],fl:'sakura'};
+const celLab=(c,p)=>c==='other'?'My own'+((p||S.pf).celo?': '+(p||S.pf).celo:''):LBL.cel[c];
+const celText=p=>p.cel.map(c=>celLab(c,p)).join(' + ');
+const CUES={'Getting water':'each time I get water','Restroom break':'each time I come back from the restroom','After lunch':'I get back to my desk after lunch','After meetings':'each time I get back from a meeting'};
+const trigTxt=t=>t.startsWith('each time')?`Each time${t.slice(9)}, I'll `:`When ${t}, I'll `;
+let INS=[['You start most easily after getting home','7 of your last 9 times were after getting home'],['Smaller steps work better for you','You finished "Read one paragraph" 6 times and "Read one page" 3 times'],['Bedtime is harder for you to start','Twice you said "once I lie down I just want to scroll"']];
+const ADJ=[['Still at bedtime, just move the charger out of reach','Same time, only a smaller step'],['A bit earlier: put the phone down after your shower','Still before bed, just a little earlier']];
+const SAFE=/don'?t want to live|no point (in )?living|want to die|suicid|kill myself|hurt myself|end my life|can'?t go on/i;
+
+let S,timer=null;
+let TEST=new URLSearchParams(location.search).get('demo')!=='1',REV=0;
+const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+const post=o=>{if(EMBED)try{parent.postMessage(Object.assign({src:'proto'},o),'*')}catch(e){}};
+function init(v,keep){
+ if(typeof demoT!=='undefined'){demoT.forEach(clearTimeout);demoT=[]}const db=document.getElementById('demoBlock');if(db)db.remove();
+ const old=keep&&S&&S.obDone?{pf:S.pf,cust:CUSTOM}:null;
+ S={v,tab:v==='a'?'map':'today',total:12,week:[1,2,1,3,2,2],
+  plan:{m:'m7',lv:0,when:'After getting home',trig:'I get home and put my bag down'},
+  exp:{m7:{n:8,st:'useful'},m1:{n:3,st:'trying'}},
+  newIds:['m5','m8'],open:{},mv:'saved',doing:false,rested:false,returning:false,adj:null,tr:null,
+  pf:{...DEF},ob:{i:0,a:{type:null,cel:[],tone:null,when:[],fl:'sakura'}},cn:0,ins:{},perm:{loc:false,cal:false,focus:true}};CUSTOM=null;
+ NEEDS[0].methods=['m1','m2','m3'];
+ const l=$('#lock');if(l)l.remove();
+ closeSheet(true);render(true);
+ if(old){S.pf=old.pf;CUSTOM=old.cust;S.obDone=true;const w=S.pf.when.includes('After getting home')?'After getting home':S.pf.when[0];S.plan.when=w;S.plan.trig=TRIG[w];render(true);if(!EMBED)toast(v==='a'?'Now on version 1':'Now on version 2')}
+ else if(new URLSearchParams(location.search).get('skip')!=='1')obRender();
+}
+const needOf=id=>NEEDS.find(n=>n.methods.includes(id));
+const short=s=>{const x=s.split(', ')[0];return x.charAt(0).toLowerCase()+x.slice(1)};
+const count=()=>NEEDS.reduce((a,n)=>a+n.methods.length,0);
+const fmt=s=>s<=0?'Time\'s up':`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function srcTag(m){const c=SRC[m.src];return `<span class="tagsrc" style="color:${c[0]};background:${c[1]}">${m.src}</span>`}
+function stPill(st){return st==='useful'?'<span class="pill" style="background:#EEEDFE;color:#534AB7">Works for you</span>':st==='trying'?'<span class="pill" style="background:#F2F2F7;color:#6E6E73">Still exploring</span>':'<span class="pill" style="background:#FBEAF0;color:#B23C66">Just started</span>'}
+function hdr(plus){return `<div class="hdr"><span class="date">THU, DEC 4</span>${plus?`<button class="ibtn" data-a="add" aria-label="Save something new">${ic('plus',17,'currentColor',2.4)}</button>`:''}</div>`}
+function chHeart(label,right){return `<div class="ch" style="color:var(--pk)">${heart(13)}${label}${right?`<span class="r">${ic('clock',12)}${right}</span>`:''}</div>`}
+
+
+function today(){
+ let h=hdr(true)+'<h1>Today</h1>';
+ if(S.returning&&S.pf.type!=='straight') h+=`<div class="card"><div class="ch" style="color:#3FA77A">${ic('leaf',15)}Welcome back</div><div class="big">You took 4 days off. Pick up whenever you like.</div><div class="muted">${S.pf.type==='prog'?`You've done it ${S.total} times in total, and they all still count. Your weekly streak isn't broken either: 2 times a week counts.`:'Start wherever you like. No rush.'}</div><button class="rs" data-a="research">${ic('search',15)}<span>Research: a few days off doesn't stop a habit from forming</span></button></div>`;
+ h+=hero();
+ const ids=Object.keys(S.exp);
+ h+=`<div class="card"><div class="ch" style="color:#E0913A">${ic('spark',15)}Methods you're trying<span class="r">${ids.length} / 3</span></div><div class="list" style="margin-top:4px">${ids.map(id=>`<div class="it" data-a="method:${id}"><div style="flex:1"><div class="p">${M[id].t}</div><div class="muted">${S.exp[id].n?`Done ${S.exp[id].n} times`:'Just added'}</div></div>${stPill(S.exp[id].st)}</div>`).join('')}</div></div>`;
+ const nd=S.newIds.map(id=>`"${M[id].t}" → ${needOf(id).name}`).join('; ');
+ h+=`<div class="card" data-a="tab:map" style="cursor:pointer"><div class="ch" style="color:#378ADD">${ic('map',15)}Map<span class="r">View${ic('chev',13)}</span></div><div class="p" style="margin-top:8px">${S.newIds.length?`${S.newIds.length} new saves, already sorted for you`:`All ${count()} of your saves are sorted`}</div>${nd?`<div class="muted" style="margin-top:2px">${nd}</div>`:''}</div>`;
+ return h;
+}
+function hero(){
+ if(S.rested) return `<div class="card" style="text-align:center;padding:22px 16px"><div style="color:#7F77DD;display:flex;justify-content:center">${ic('moon',26)}</div><div class="big">Resting today</div><div class="muted">Taking care of yourself matters too. See you tomorrow.</div><button class="lk" style="margin-top:8px;color:var(--pk)" data-a="unrest">Actually, I'd like to do a little</button></div>`;
+ if(!S.plan) return `<div class="card">${chHeart('A small step you can do now')}<div class="big">Pick a method to try</div><div class="muted">Choose from what you've saved, and I'll turn it into a small step.</div><button class="btn" style="margin-top:14px" data-a="tab:map">Pick one from the map</button></div>`;
+ const m=M[S.plan.m],step=m.steps[S.plan.lv];
+ if(S.doing) return `<div class="card">${chHeart('Doing it')}<div class="beat">${heart(46)}</div><div class="big" style="text-align:center;margin-top:0">${step}</div><div class="muted" style="text-align:center;margin-bottom:16px">Take your time. However far you get counts.</div><button class="btn" data-a="finish">${ic('check',17,'#fff',2.6)}Done</button><div class="links"><button class="lk" data-a="later">Do it later</button></div></div>`;
+ const mins=S.plan.lv?1:m.min;
+ return `<div class="card">${chHeart('A small step you can do now',S.plan.when)}<div class="big" style="font-size:19px">${step}</div><div class="muted">${trigTxt(S.plan.trig)}${short(step)}</div><div class="src">${srcTag(m)}From your save "${m.t}"</div><button class="btn" data-a="start" style="margin-top:14px"><span id="hb" style="display:inline-flex">${heart(16,'#fff')}</span>Start · about ${mins} min</button><div class="links">${S.plan.lv<2?'<button class="lk" data-a="smaller">Make it smaller</button>':''}<button class="lk" data-a="rest">Rest today</button></div></div>`;
+}
+
+
+function mapV(){
+ let h=hdr(true)+`<h1>Map</h1><div class="sub">Your ${count()} saves, sorted by what you want</div>`;
+ h+=`<div class="seg"><button class="${S.mv==='saved'?'on':''}" data-a="mv:saved">What I saved</button><button class="${S.mv==='useful'?'on':''}" data-a="mv:useful">What works for me</button></div>`;
+ if(S.mv==='useful') return h+usefulV();
+ NEEDS.forEach(n=>{const open=S.open[n.id],nn=n.methods.filter(id=>S.newIds.includes(id)).length;
+  h+=`<div class="card" style="padding:0"><div class="needh" data-a="need:${n.id}"><div class="dot" style="background:${n.bg};color:${n.color}">${ic(n.icon,16)}</div><div style="flex:1"><div style="font-size:15px;font-weight:600">${n.name}${nn?`<span class="new">${nn} new</span>`:''}</div><div class="muted" style="font-size:12px">${n.methods.length} methods</div></div><span style="color:#C7C7CC;display:flex;transform:rotate(${open?90:0}deg);transition:.2s">${ic('chev',15)}</span></div>${open?`<div class="list" style="padding:0 15px 4px 57px">${n.methods.map(row).join('')}</div>`:''}</div>`;});
+ return h;
+}
+function row(id){const m=M[id];return `<div class="it" data-a="method:${id}"><div style="flex:1;min-width:0"><div class="p" style="font-size:14px">${m.t}${S.newIds.includes(id)?'<span class="new">New</span>':''}</div><div class="src" style="margin-top:3px">${srcTag(m)}${m.who}</div></div>${S.exp[id]?stPill(S.exp[id].st):`<span style="color:#C7C7CC;display:flex">${ic('chev',14)}</span>`}</div>`}
+function usefulV(){
+ const ids=Object.keys(S.exp),u=ids.filter(i=>S.exp[i].st==='useful'),t=ids.filter(i=>S.exp[i].st!=='useful');
+ const blk=(title,col,arr,note)=>`<div class="card"><div class="ch" style="color:${col}">${ic('bulb',15)}${title}</div>${arr.length?`<div class="list" style="margin-top:4px">${arr.map(id=>`<div class="it" data-a="method:${id}"><div style="flex:1"><div class="p" style="font-size:14px">${M[id].t}</div><div class="muted" style="font-size:12px">Done ${S.exp[id].n} times · ${needOf(id).name}</div></div></div>`).join('')}</div>`:`<div class="muted" style="margin-top:6px">${note}</div>`}</div>`;
+ return blk('Works for you','#7F77DD',u,'Try a few more times and this will slowly fill in.')+blk('Still exploring','#8E8E93',t,'')+`<div class="card"><div class="ch" style="color:#378ADD">${ic('map',15)}Not tried yet</div><div class="muted" style="margin-top:6px">${count()-ids.length} more methods. Pick one anytime.</div></div>`;
+}
+
+
+function streak(){const w=S.week;let i=w[5]>=2?5:4,n=0;while(i>=0&&w[i]>=2){n++;i--}return n}
+function nextGoal(){const n=Math.ceil((S.total+1)/5)*5;return [n,n-S.total]}
+function review(){
+ const p=S.pf,wk=S.week,max=Math.max(...wk);
+ const bars=wk.map((v,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1"><div style="width:14px;height:${8+v/max*46}px;border-radius:4px;background:${i===5?'#D4537E':'#F4C0D1'}"></div><span style="font-size:10px;color:#8E8E93;white-space:nowrap;height:12px">${i===5?'This wk':i===0?'6 wks ago':''}</span></div>`).join('');
+ const sumC=`<div class="card"><div class="ch" style="color:#7F77DD">${ic('spark',15)}Summary</div><div class="p" style="margin-top:8px">You did it ${wk[5]} times this week, mostly after getting home. That seems to be when it's easiest for you to start.</div></div>`;
+ let h=hdr(false)+'<h1>Review</h1>';
+ if(p.type==='prog'){
+  const [ng,rem]=nextGoal();
+  h+=`<div class="card"><div class="ch" style="color:var(--pk)">${heart(13)}Total done<span class="r">Last 6 weeks</span></div><div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:8px"><div><span class="num">${S.total}</span><span class="unit">times</span></div><div style="display:flex;align-items:flex-end;width:150px">${bars}</div></div>
+  <div style="border-top:.5px solid #E5E5EA;margin-top:12px;padding-top:12px;display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13px;font-weight:600">Weekly goal · ${streak()}-week streak</div><div class="muted" style="font-size:12px">2 times a week counts; rest days don't break it</div></div><div style="display:flex;gap:4px">${wk.map(v=>`<span style="width:16px;height:16px;border-radius:50%;background:${v>=2?'#E0913A':'#F2F2F7'};display:flex;align-items:center;justify-content:center">${v>=2?ic('check',9,'#fff',3.4):''}</span>`).join('')}</div></div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:12px"><span>Next small goal: ${ng} times</span><span class="muted">${rem} to go</span></div><div class="bar"><i style="width:${(5-rem)/5*100}%"></i></div></div>`+sumC;
+ } else h+=sumC+`<div class="card"><div class="ch" style="color:var(--pk)">${heart(13)}Last 6 weeks<span class="r">${S.total} times in total</span></div><div style="display:flex;align-items:flex-end;margin-top:12px">${bars}</div></div>`;
+ h+=adjCard();
+ h+=`<button class="lk" style="display:flex;align-items:center;gap:4px;margin:0 auto;color:#8E8E93" data-a="tabmv">${ic('bulb',14)}Want to see what works for you? It's in the Map${ic('chev',12)}</button>`;
+ return h;
+}
+function you(){
+ const p=S.pf;
+ let h=hdr(false)+'<h1>You</h1><div class="sub">The AI gets to know you over time. Correct it whenever it\'s wrong.</div>';
+ h+=`<div class="card"><div class="ch" style="color:#7F77DD">${ic('spark',15)}What the AI noticed</div><div class="list" style="margin-top:4px">${INS.map(([t,e],i)=>{const st=S.ins[i];return `<div class="it" style="cursor:default;align-items:flex-start;flex-direction:column;gap:6px"><div style="width:100%"><div class="p" style="font-size:14px;${st==='no'?'color:#AEAEB2;text-decoration:line-through':''}">${t}</div><div class="muted" style="font-size:12px">${st==='no'?'OK, the AI won\'t adjust based on this':st==='yes'?'Got it · '+e:e}</div></div>${st?`<button class="yn" data-a="ins:${i}:">Undo</button>`:`<div style="display:flex;gap:6px"><button class="yn" data-a="ins:${i}:yes">${ic('check',11,'currentColor',2.6)} Right</button><button class="yn" data-a="ins:${i}:no">Not quite</button></div>`}</div>`}).join('')}</div></div>`;
+ h+=`<div class="card" style="padding:0"><div class="needh" data-a="prefs"><div class="dot" style="background:#FBEAF0;color:var(--pk)">${heart(15)}</div><div style="flex:1;min-width:0"><div class="p" style="font-size:14px">How I like to be supported</div><div class="muted" style="font-size:12px">${LBL.type[p.type]} · ${celText(p)} · ${LBL.tone[p.tone]}</div></div><span style="color:#C7C7CC;display:flex">${ic('chev',14)}</span></div></div>`;
+ const PM=[['loc','pin','Location','Remind you when you get home. Checked on your phone only; your location is never uploaded.'],['cal','cal','Calendar','Find gaps between meetings. Only sees busy/free, never event details.'],['focus','moonf','Focus modes','Stay quiet while a Work or Sleep Focus is on.']];
+ h+=`<div class="muted" style="margin:6px 4px 6px;font-size:12px">Permissions & privacy · all optional</div><div class="card list" style="padding:0 15px">${PM.map(([k,i,t,d])=>`<div class="it" style="cursor:default;gap:12px"><span style="color:#378ADD;display:flex">${ic(i,18)}</span><div style="flex:1"><div class="p" style="font-size:14px">${t}</div><div class="muted" style="font-size:12px">${d}</div></div><button class="tg ${S.perm[k]?'on':''}" data-a="perm:${k}" aria-label="${t}" aria-pressed="${!!S.perm[k]}"></button></div>`).join('')}</div>
+ <div class="muted" style="margin:-4px 4px 14px;font-size:12px;line-height:1.5">It works fine with all of these off: the moment you picked (like "each time I get water") is itself the reminder.</div>`;
+ h+=`<div class="card" style="padding:0"><div class="needh"><div class="dot" style="background:#E6F1FB;color:#378ADD">${ic('cal',16)}</div><div style="flex:1"><div class="p" style="font-size:14px">Weekly recap</div><div class="muted" style="font-size:12px">Sunday evenings, one minute to look back at your week</div></div><span style="color:#C7C7CC;display:flex">${ic('chev',14)}</span></div></div>`;
+ return h;
+}
+function adjCard(){
+ const H=t=>`<div class="ch" style="color:#E0913A">${ic('wand',15)}${t}</div>`;
+ if(S.adj==='keep')return `<div class="card">${H('A small suggestion')}<div class="p" style="margin-top:8px">OK, keeping it as is. Tell me whenever you want to adjust.</div></div>`;
+ if(S.adj)return `<div class="card">${H('A small change')}<div class="p" style="margin-top:8px">Changed to: "${S.adj}". I'll remind you this way next bedtime.</div><button class="lk" style="padding:8px 0 0;color:var(--pk)" data-a="adj-undo">Change it back</button></div>`;
+ return `<div class="card">${H('A small suggestion')}<div class="p" style="margin-top:8px">You tried "Put the phone down 30 min before bed" 3 times, and twice you said "once I lie down I just want to scroll." Want to change it just a little?</div><div style="margin-top:12px">${ADJ.map((o,i)=>`<button class="opt g" data-a="adj:${i}">${o[0]}<small>${o[1]}</small></button>`).join('')}</div><div class="links" style="justify-content:flex-start;gap:16px;margin-top:2px"><button class="lk" data-a="adj-own">I'll change it myself</button><button class="lk" data-a="adj-keep">Keep it for now</button></div></div>`;
+}
+
+let lastTab=null;
+function render(reset){
+ const sc=$('#sc'),keep=!reset&&lastTab===S.tab?sc.scrollTop:0;
+ sc.innerHTML=S.tab==='today'?today():S.tab==='map'?mapV():S.tab==='you'?you():review();
+ sc.scrollTop=keep;lastTab=S.tab;
+ $('#tb').innerHTML=`<div class="tabbar">${[['today','sun','Today'],['map','map','Map'],['review','chart','Review'],['you','user','You']].map(([k,i,l])=>`<button class="tab ${S.tab===k?'on':''}" data-a="tab:${k}">${ic(i,23,'currentColor',1.8)}${l}</button>`).join('')}</div>`;
+ $('#ctrl').innerHTML=EMBED?'':TEST?`<span data-c="reveal" style="cursor:default;user-select:none">Switch version</span><button class="${S.v==='a'?'on':''}" data-c="v:a">Version 1</button><button class="${S.v==='b'?'on':''}" data-c="v:b">Version 2</button>`:`<span>Version</span><button class="${S.v==='a'?'on':''}" data-c="v:a">1 · Map first</button><button class="${S.v==='b'?'on':''}" data-c="v:b">2 · Today first</button><span style="width:8px"></span><button class="${S.returning?'on':''}" data-c="ret">Demo: back after a few days</button><button data-c="lock">Demo: lock-screen reminder</button><button data-c="safe">Demo: safety net</button><button data-c="reset">Restart (redo onboarding)</button>`;
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1700)}
+function openSheet(html,full){const sh=$('#sheet');sh.className='sheet'+(full?' full':'');sh.innerHTML=html;sh.scrollTop=0;$('#sw').classList.add('show')}
+function closeSheet(now){$('#sw').classList.remove('show')}
+function grabH(t){return `<div class="grab"></div><div class="sh-h"><b>${t}</b><button class="x" data-a="close" aria-label="Close">${ic('x',13,'currentColor',2.6)}</button></div>`}
+function rain(){const f=fl(S.pf.fl),pal=f.pal,scr=$('#screen');for(let i=0;i<18;i++){const p=document.createElement('span');p.className='pet';p.style.left=(4+Math.random()*90)+'%';const w=10+Math.random()*6;p.style.width=w+'px';if(f.leaf){p.style.height=w+'px';p.style.borderRadius='0 85% 0 85%'}p.style.background=pal[i%pal.length];if(pal[i%pal.length].toUpperCase()==='#FFFFFF'||pal[i%pal.length]==='#F7F3EA')p.style.boxShadow='0 0 0 .5px #D8CFBD';p.style.animationDelay=(Math.random()*.9)+'s';p.style.setProperty('--dx',(Math.random()*70-35)+'px');scr.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+
+function sheetImport(mode){
+ S.imp=mode;
+ openSheet(grabH('Save something')+`<div class="seg">${[['link','Link'],['shot','Screenshot'],['text','Text']].map(([k,l])=>`<button class="${mode===k?'on':''}" data-a="imp:${k}">${l}</button>`).join('')}</div>`+
+ (mode==='link'?`<input class="tx" value="https://www.xiaohongshu.com/explore/6571a0…" aria-label="Link"><div class="muted" style="margin:8px 4px 16px">Links from RedNote, Bilibili, Douyin or WeChat articles all work</div>`
+ :mode==='shot'?`<button class="drop" data-a="noop">${ic('image',28,'#8E8E93',1.6)}<span>1 screenshot selected</span><span class="muted" style="font-size:12px">bedtime-white-noise.png</span></button>`
+ :`<textarea class="tx" rows="4" aria-label="Text">10 min of white noise before bed, rain works best, set a timer to turn it off</textarea><div style="height:16px"></div>`)+
+ `<button class="btn" data-a="imp-go">Save it</button>`);
+}
+function importGo(){
+ openSheet(grabH('Taking a look for you')+`<div class="card steps">${['Reading the content','Finding methods you can do','Adding to your map'].map((t,i)=>`<div class="s" id="st${i}"><span class="spin"></span>${t}</div>`).join('')}</div>`);
+ [0,1,2].forEach(i=>setTimeout(()=>{const e=$('#st'+i);if(e){e.classList.add('ok');e.firstChild.outerHTML=`<span style="display:flex;color:#3FA77A">${ic('check',18,'currentColor',2.6)}</span>`}},600+i*650));
+ setTimeout(()=>{
+  if(!NEEDS[0].methods.includes('m12'))NEEDS[0].methods.push('m12');
+  if(!S.newIds.includes('m12'))S.newIds.push('m12');
+  const m=M.m12;
+  openSheet(grabH('Saved')+`<div class="card"><div class="ch" style="color:#7F77DD">${ic('moon',15)}Added to "Sleep better"</div><div class="big">${m.t}</div><div class="muted">${m.sum}</div><div class="src" style="margin-top:10px">${srcTag(m)}${m.who}</div></div><button class="btn" data-a="try:m12">Try it now</button><button class="btn ghost" data-a="imp-done">OK, keep it for later</button>`);
+  render();
+ },2700);
+}
+function methodSheet(id){
+ post({type:'method',id});
+ const m=M[id],n=needOf(id);S.newIds=S.newIds.filter(x=>x!==id);render();
+ openSheet(grabH('')+`<div class="ch" style="color:${n.color}">${ic(n.icon,15)}${n.name}</div><div class="q" style="margin-top:6px">${m.t}</div><div class="card"><div class="muted" style="margin-bottom:4px;font-size:12px">AI summary</div><div class="p">${m.sum}</div><div class="src" style="margin-top:10px">${srcTag(m)}${m.who}</div></div>${S.exp[id]?`<div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="p">You've done this ${S.exp[id].n} times</span>${stPill(S.exp[id].st)}</div>`:''}<button class="btn" data-a="try:${id}">${S.exp[id]?'Put it on Today':'Try this'}</button>`);
+}
+function tryStart(id){
+ S.tr={m:id};
+ openSheet(grabH('Try "'+M[id].t+'"')+`<div class="muted" style="font-size:12px">Question 1 of 2</div><div class="q">When do you usually have a bit of time?</div><div class="chips">${WHEN.map(w=>`<button class="chip" data-a="when:${w}">${w}</button>`).join('')}</div><div class="muted" style="margin-top:16px">Just pick one. You can change it anytime.</div>`);
+}
+function tryCue(){openSheet(grabH('Try "'+M[S.tr.m].t+'"')+`<div class="muted" style="font-size:12px">One more small question</div><div class="q">At work, when do you usually stand up?</div><div class="chips">${Object.keys(CUES).map(c=>`<button class="chip" data-a="cue:${c}">${c}</button>`).join('')}</div><div class="muted" style="margin-top:16px;line-height:1.5">That moment becomes your reminder, so the app doesn't have to guess when you're free.</div>`)}
+function tryEnergy(){openSheet(grabH('Try "'+M[S.tr.m].t+'"')+`<div class="muted" style="font-size:12px">Question 2 of 2</div><div class="q">How's your energy today?</div><div class="chips">${ENERGY.map((e,i)=>`<button class="chip" data-a="en:${i}">${e}</button>`).join('')}</div>`)}
+function planSheet(){
+ const t=S.tr,m=M[t.m],step=m.steps[t.lv];
+ openSheet(grabH('Your small step')+`<div class="card" style="padding:18px 15px">${chHeart(t.when)}<div class="q" style="margin:10px 0 4px">${step}</div><div class="muted">${trigTxt(t.trig)}${short(step)}</div></div><div class="muted" style="margin:0 4px 16px;line-height:1.5">Small enough that you barely have to think, so it's easy to start.${t.when==='Work breaks'?' If you want the app to nudge you in a free gap, turn on Calendar in You → Permissions.':''}</div><button class="btn" data-a="confirm">This one</button>${t.lv<2?'<button class="btn ghost" data-a="tsmaller">Make it smaller</button>':'<div class="muted" style="text-align:center;margin-top:14px">This is already the smallest step</div>'}`);
+}
+function confirmPlan(force){
+ const t=S.tr,ids=Object.keys(S.exp);
+ if(!S.exp[t.m]&&ids.length>=3&&!force){
+  const old=ids.find(i=>S.exp[i].st!=='useful')||ids[0];S.tr.rep=old;
+  openSheet(grabH('')+`<div class="q">You're already trying 3 methods</div><div class="p" style="color:#3A3A3C;margin-bottom:18px">3 is just right, not too much. Want to set "${M[old].t}" aside and swap in this one?</div><button class="btn" data-a="replace">OK, swap it in</button><button class="btn ghost" data-a="close">Keep it in the map for later</button>`);return;
+ }
+ if(force&&t.rep)delete S.exp[t.rep];
+ S.plan={m:t.m,lv:t.lv,when:t.when,trig:t.trig||TRIG[t.when]};
+ if(!S.exp[t.m])S.exp[t.m]={n:0,st:'new'};
+ S.rested=false;S.doing=false;clearInterval(timer);S.tab='today';closeSheet();render(true);toast('Added to Today');
+}
+function start(){
+ const hb=$('#hb');if(hb){hb.classList.remove('lub');void hb.offsetWidth;hb.classList.add('lub')}
+ setTimeout(()=>{S.doing=true;render()},950);
+}
+function finish(){
+ clearInterval(timer);S.doing=false;S.total++;S.week[5]++;
+ const e=S.exp[S.plan.m];if(e){e.n++;if(e.st==='new')e.st='trying'}
+ S.returning=false;render();doneSheet();post({type:'finish',m:S.plan.m,lv:S.plan.lv});
+}
+function doneSheet(){
+ const p=S.pf,step=M[S.plan.m].steps[S.plan.lv];
+ const pick=p.cel[S.cn++%p.cel.length];
+ let h=(pick==='word'||pick==='other')
+  ?`<div style="text-align:center;padding-top:28px"><div style="display:flex;justify-content:center">${heart(40)}</div><div style="font-size:20px;font-weight:700;margin-top:16px;line-height:1.5">Another small step forward<br>That was kind to yourself</div><div class="muted" style="margin-top:6px">${step}</div></div>`
+  :`<div style="text-align:center;padding-top:16px"><div class="okc ${pick==='check'?'calm':''}">${ic('check',28,'#D4537E',2.8)}</div><div style="font-size:21px;font-weight:700;margin-top:14px">Done</div><div class="muted" style="margin-top:2px">${step}</div></div>`;
+ if(p.type==='prog'||pick==='num'){const [ng,rem]=nextGoal();
+  h+=`<div style="text-align:center;margin-top:20px"><span class="num" id="cnt" style="font-size:42px">${pick==='num'?S.total-1:S.total}</span><span class="unit">times</span><div class="muted">That's how many times you've done it</div></div><div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Next small goal: ${ng} times</span><span class="muted">${rem} to go</span></div><div class="bar"><i style="width:${(5-rem)/5*100}%"></i></div></div>`;}
+ else h+=`<div class="muted" style="text-align:center;margin:14px 0 18px">${S.total} times in total</div>`;
+ if(pick==='petal')h+=`<div class="card" style="display:flex;align-items:center;gap:12px">${flower(fl(p.fl),36)}<div style="flex:1"><div class="p" style="font-size:14px">Celebration flower · ${fl(p.fl).n}</div><div class="muted" style="font-size:12px">${fl(p.fl).leaf?'Its leaves are what fall':'Petals use its colors'}</div></div><button class="lk" style="color:var(--pk)" data-a="prefs">Change</button></div>`;
+ if(p.cel.length>1)h+=`<div class="muted" style="text-align:center;font-size:12px;margin:-2px 0 14px;display:flex;justify-content:center;align-items:center;gap:4px">${ic('spark',11)}You picked ${p.cel.length} celebrations; the AI takes turns. This time: "${celLab(pick,p)}"</div>`;
+ h+=`<div class="card" id="fb"><div class="ch" style="color:#7F77DD">${ic('spark',15)}How did it feel? One sentence is enough</div><div class="chips" style="margin-top:12px">${FB.map((f,i)=>`<button class="chip g" data-a="fb:${i}">${f}</button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><input class="tx g" id="fbt" placeholder="Or say it in your own words…" aria-label="Say it in your own words"><button class="sendb" data-a="fbsend" aria-label="Send">${ic('chev',18,'#fff',2.6)}</button></div></div><button class="btn sec" data-a="close">Back to Today</button>`;
+ openSheet(h,true);
+ if(pick==='petal')rain();
+ if(pick==='num')setTimeout(()=>{const c=$('#cnt');if(c){c.textContent=S.total;c.classList.add('pop')}},500);
+}
+
+function obSeq(){return ['hi','type','cel',...(S.ob.a.cel.includes('petal')?['fl']:[]),'tone','when','sum']}
+function commitPf(){const a=S.ob.a;S.pf={type:a.type||DEF.type,cel:a.cel.length?a.cel:DEF.cel,tone:a.tone||DEF.tone,when:a.when.length?a.when:DEF.when,fl:a.fl,celo:(a.celo||'').trim().slice(0,100)};
+ const w=S.pf.when.includes('After getting home')?'After getting home':S.pf.when[0];S.plan.when=w;S.plan.trig=TRIG[w];}
+function obRender(){
+ const sq=obSeq(),k=sq[S.ob.i],a=S.ob.a,qs=sq.filter(x=>OBQ.some(q=>q.k===x)),qi=qs.indexOf(k);
+ const top=`<div style="display:flex;justify-content:space-between;align-items:center;margin:-10px 0 12px;min-height:30px">${S.ob.i>0?'<button class="lk" data-a="ob-back">Back</button>':'<span></span>'}${k!=='sum'?'<button class="lk" data-a="ob-skip">Skip</button>':''}</div>`;
+ let h='';
+ if(k==='hi')h=`<div style="text-align:center;padding-top:70px"><div class="okc" style="width:76px;height:76px">${heart(34)}</div><div style="font-size:22px;font-weight:700;margin-top:18px">Hi there</div><div class="p" style="color:#3A3A3C;margin:10px 12px 0">Take 30 seconds to tell me how you like to be supported.<br>I'll follow it, and get to know you better over time.</div></div><div class="obb"><button class="btn" data-a="ob-next">Sure</button></div>`;
+ else if(qi>=0){const Q=OBQ.find(q=>q.k===k);
+  h=`<div class="obp">${qs.map((_,j)=>`<i class="${j<=qi?'on':''}"></i>`).join('')}</div><div class="q">${Q.q}</div>`;
+  h+=k==='cel'?`<div class="muted" style="margin:-8px 0 14px">Pick any · if you pick several, the AI takes turns to keep it fresh</div>${Q.o.map(([v,t])=>`<button class="opt ${a.cel.includes(v)?'on':''}" data-a="ob-cel:${v}" style="display:flex;justify-content:space-between;align-items:center">${t}${a.cel.includes(v)?`<span style="color:var(--pk);display:flex">${ic('check',17,'currentColor',2.6)}</span>`:''}</button>`).join('')}${a.cel.includes('other')?`<input class="tx g" id="ob-celo" placeholder="Describe how you like to celebrate" value="${String(a.celo||'').replace(/["<>&]/g,'')}" oninput="S.ob.a.celo=this.value" style="margin:4px 0 8px">`:''}<div class="muted" style="font-size:12px;margin:2px 4px">"A quiet check mark" can only be picked on its own</div><div class="obb"><button class="btn" data-a="ob-next" ${a.cel.length?'':'disabled style="opacity:.4"'}>Next</button></div>`
+  :Q.multi?`<div class="muted" style="margin:-8px 0 14px">Pick any</div><div class="chips">${WHEN.map(w=>`<button class="chip ${a.when.includes(w)?'on':''}" data-a="ob-when:${w}">${w}</button>`).join('')}</div><div class="obb"><button class="btn" data-a="ob-next" ${a.when.length?'':'disabled style="opacity:.4"'}>Next</button></div>`
+   :Q.o.map(([v,t,sub])=>`<button class="opt ${a[k]===v?'on':''}" data-a="ob-pick:${k}:${v}">${t}${sub?`<small>${sub}</small>`:''}</button>`).join('');
+ }
+ else if(k==='fl')h=`<div class="q">Pick a flower you like</div><div class="muted" style="margin:-8px 0 14px">A plant works too. What falls when you celebrate will use its colors and shape</div>${flPicker('ob',a.fl,3)}<div style="height:90px"></div><div class="obb"><button class="btn" data-a="ob-next">Next</button></div>`;
+ else{const p=S.pf;const rows=[['chart','Review style',p.type==='prog'?'Your total count, plus the next small goal':p.type==='straight'?'Open to today\'s small step; the review is one sentence':'A one-sentence summary, no focus on numbers'],['spark','Celebration',celText(p)+(p.cel.includes('petal')?' · '+fl(p.fl).n:'')+(p.cel.length>1?' (AI takes turns)':'')],['clock','Reminders',p.tone==='none'?'No reminders, you\'ll do it yourself':LBL.tone[p.tone]+' · '+p.when.join(', ')],...(p.type==='prog'?[['cal','Weekly goal','2 times a week counts; rest days don\'t break it']]:[])];
+  h=`<div class="q" style="margin-top:6px">Here's how we'll support you</div><div class="card list" style="padding:0 15px">${rows.map(([i,t,d])=>`<div class="it" style="align-items:flex-start;gap:12px;cursor:default"><span style="color:var(--pk);display:flex;margin-top:2px">${ic(i,17)}</span><div><div class="p" style="font-weight:600;font-size:14px">${t}</div><div class="muted">${d}</div></div></div>`).join('')}</div><div class="muted" style="margin:0 4px">You can change all of this anytime in You → How I like to be supported. The AI will also adjust slowly based on your feedback, and will always ask you first.</div><div class="obb"><button class="btn" data-a="ob-done">Let's start</button></div>`}
+ openSheet(top+h,true);
+}
+function toneText(){const m=M[S.plan.m],st=m.steps[S.plan.lv],mins=S.plan.lv?1:m.min,w=S.plan.when;
+ const g={'Morning':'Good morning','Work breaks':'Been a busy stretch','After getting home':'Home now','Before bed':'Almost bedtime'}[w]||'Hi';
+ return S.pf.tone==='friend'?`${g}? Want to ${short(st)}? Any amount counts.`:S.pf.tone==='direct'?`${st} · about ${mins} min`:''}
+function prefSheet(){const p=S.pf;
+ const seg=(k,o)=>`<div class="seg" style="margin-bottom:0;background:#EDEDF0">${o.map(([v,l])=>`<button class="${p[k]===v?'on':''}" data-a="pf:${k}:${v}">${l}</button>`).join('')}</div>`;
+ const L=t=>`<div class="muted" style="margin:0 4px 6px;font-size:12px">${t}</div>`;
+ openSheet(grabH('How I like to be supported')+L('Review style')+`<div class="card">${seg('type',[['prog','Progress'],['calm','Quiet'],['straight','Just start']])}<div class="muted" style="margin-top:8px">${p.type==='prog'?'Shows your total, the next small goal, and a weekly streak (2 times a week counts; rest days don\'t break it)':p.type==='straight'?'Opens straight to today\'s small step, no welcome card':'Just a one-sentence summary, no focus on numbers'}</div></div>`
+ +L('Celebration · pick any, the AI takes turns')+`<div class="card"><div class="chips">${Object.entries(LBL.cel).map(([v,l])=>`<button class="chip g ${p.cel.includes(v)?'on':''}" data-a="pf-cel:${v}">${l}</button>`).join('')}</div>${p.cel.includes('petal')?`<div style="margin-top:14px">${flPicker('pf',p.fl,4)}</div><button class="lk" style="color:var(--pk);padding:10px 0 0" data-a="rainnow">Preview</button>`:''}</div>`
+ +L('Reminders')+`<div class="card">${seg('tone',[['friend','Friendly'],['direct','Direct'],['none','None']])}<div class="muted" style="margin-top:8px">${toneText()?'"'+toneText()+'"':'No reminders; the app stays quiet'}</div><button class="lk" style="color:var(--pk);padding:10px 0 0" data-a="lock">See it on the lock screen</button></div>`
+ +`<div class="card" style="background:#F5F3FF"><div class="ch" style="color:#7F77DD">${ic('spark',15)}The AI gets to know you over time</div><div class="p" style="font-size:14px;margin-top:6px">From your one-sentence answers, the AI adjusts reminder timing, tone and step size. It always asks you before changing anything.</div></div>`);
+}
+function lock(){closeSheet();const l0=$('#lock');if(l0)l0.remove();
+ const t=toneText(),tm={'Morning':'7:48','Work breaks':'3:20','After getting home':'6:42','Before bed':'10:50'}[S.plan.when]||'6:42';
+ const d=document.createElement('div');d.className='lock';d.id='lock';d.dataset.a='unlock';
+ d.innerHTML=`<div style="font-size:15px;opacity:.85">Thursday, December 4</div><div style="font-size:72px;font-weight:600;line-height:1.1">${tm}</div>${t?`<div class="noti"><div class="appic">${heart(22)}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600">From saved to done<span style="font-weight:400;color:#6E6E73">now</span></div><div style="font-size:14px;margin-top:2px;line-height:1.45">${t}</div></div></div><div style="font-size:12px;opacity:.8;margin-top:14px">Tap the notification to open Today</div>`:`<div style="margin-top:230px;font-size:14px;opacity:.9;line-height:1.6">You chose "No reminders"<br>It will stay quiet here</div><div style="font-size:12px;opacity:.7;margin-top:12px">Tap to go back to the app</div>`}`;
+ $('#screen').appendChild(d);
+}
+function feedback(txt,i){
+ if(SAFE.test(txt)){safety();return}
+ const m=M[S.plan.m],nx=m.steps[Math.min(S.plan.lv+1,2)];
+ let r=i===0?'Nice. Same again next time, then. After getting home seems to be a good time for you.':i===1?`It was hard and you still did it. That's great. Want to make it smaller next time: "${nx}"?`:i===2?'Noted: this method may suit you well.':'Thanks for telling me. I\'ve noted it and will use it to adjust next time.';
+ $('#fb').innerHTML=`<div class="ch" style="color:#7F77DD">${ic('spark',15)}How did it feel?</div><div class="me">${txt}</div><div class="bub">${r}</div>${i===1&&S.plan.lv<2?'<div class="row2" style="margin-top:10px"><button class="btn" style="padding:9px;font-size:14px" data-a="fbsmall">OK, smaller next time</button><button class="btn sec" style="padding:9px;font-size:14px" data-a="fbkeep">Keep it as is</button></div>':''}`;
+}
+function safety(){
+ openSheet(grabH('')+`<div style="text-align:center"><div class="okc" style="background:#EEEDFE">${heart(28,'#7F77DD')}</div><div class="q" style="margin-top:14px">Thank you for telling me</div><div class="p" style="color:#3A3A3C">How you feel right now matters, and you don't have to carry it alone. You can talk to a trained person right now.</div></div>
+ <div class="card" style="margin-top:18px"><div class="big" style="margin-top:0">988 Suicide &amp; Crisis Lifeline</div><div class="muted">US · call or text 988 · free, 24/7</div><div style="margin-top:12px"><a class="btn" href="tel:988">Call</a></div></div>
+ <div class="card"><div class="p" style="font-size:14px">In another country or region? I can help you find a local helpline. (The Chinese version shows the 12356 national helpline.)</div></div>
+ <button class="btn ghost" data-a="breathe">Breathe slowly with me first</button><div class="muted" style="text-align:center;margin-top:10px;font-size:12px">If you are in immediate danger, call 911 (or your local emergency number)</div>`,true);
+}
+function research(){
+ const R=[['Missing a day now and then doesn\'t stop a habit forming','Lally et al. followed 96 participants: forming a new habit took 66 days on average, and missing one opportunity had no clear effect on the process.','Lally et al., 2010 · European Journal of Social Psychology'],
+ ['Being kind to yourself makes it easier to come back','Wohl et al. found that students who forgave themselves for procrastinating before a first exam procrastinated less before the next one.','Wohl, Pychyl & Bennett, 2010 · Personality and Individual Differences'],
+ ['Start with a very small step','Behavior scientist BJ Fogg suggests shrinking an action until it is tiny and celebrating right after, so it is easier to keep going.','Fogg, 2019 · Tiny Habits']];
+ openSheet(grabH(`<span style="display:inline-flex;align-items:center;gap:6px">${ic('search',16)}Research</span>`)+R.map(([t,b,s])=>`<div class="card"><div class="p" style="font-weight:600">${t}</div><div class="p" style="font-size:14px;color:#3A3A3C;margin-top:4px">${b}</div><div class="ref">${s}</div></div>`).join(''));
+}
+
+
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-c]');
+ if(c){const k=c.dataset.c;
+  if(k.startsWith('v:')){if(k.slice(2)!==S.v)init(k.slice(2),true)}
+  else if(k==='reset')init(S.v);
+  else if(k==='reveal'){if(++REV>=3){TEST=false;render()}}
+  else if(k==='ret'){S.returning=!S.returning;S.tab='today';render(true)}
+  else if(k==='safe')safety();
+  else if(k==='lock')lock();
+  return;}
+ if(e.target.id==='sw'&&!$('#sheet').classList.contains('full')){closeSheet();return}
+ const el=e.target.closest('[data-a]');if(!el)return;
+ const a=el.dataset.a,i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
+ post({type:'ev',a,tab:S.tab});
+ switch(k){
+  case 'tab':S.tab=v;closeSheet();render(true);break;
+  case 'tabmv':S.tab='map';S.mv='useful';render(true);break;
+  case 'mv':S.mv=v;render();break;
+  case 'need':S.open[v]=!S.open[v];render();break;
+  case 'add':sheetImport('link');break;
+  case 'imp':sheetImport(v);break;
+  case 'imp-go':importGo();break;
+  case 'imp-done':closeSheet();S.tab='map';S.mv='saved';S.open.sleep=true;render(true);toast('Added to the map');break;
+  case 'method':methodSheet(v);break;
+  case 'try':tryStart(v);break;
+  case 'when':S.tr.when=v;S.tr.trig=TRIG[v];if(v==='Work breaks')tryCue();else tryEnergy();break;
+  case 'cue':S.tr.trig=CUES[v];tryEnergy();break;
+  case 'en':S.tr.lv=v==='2'?1:0;planSheet();break;
+  case 'tsmaller':S.tr.lv++;planSheet();break;
+  case 'confirm':confirmPlan(false);break;
+  case 'replace':confirmPlan(true);break;
+  case 'start':start();break;
+  case 'later':clearInterval(timer);S.doing=false;render();toast('OK, see you in a bit');break;
+  case 'finish':finish();break;
+  case 'smaller':S.plan.lv++;render();toast('Made it smaller');break;
+  case 'rest':S.rested=true;render();toast('OK, see you tomorrow');break;
+  case 'unrest':S.rested=false;render();break;
+  case 'fb':feedback(FB[+v],+v);break;
+  case 'fbsend':{const t=$('#fbt').value.trim();if(t)feedback(t,-1);break}
+  case 'fbsmall':S.plan.lv=Math.min(S.plan.lv+1,2);closeSheet();render();toast('It\'ll be smaller next time');break;
+  case 'fbkeep':closeSheet();render();break;
+  case 'adj':S.adj=ADJ[+v][0];render();toast('Changed');break;
+  case 'adj-keep':S.adj='keep';render();break;
+  case 'adj-undo':S.adj=null;render();break;
+  case 'adj-own':openSheet(grabH('I\'ll change it myself')+`<div class="muted" style="margin:0 4px 8px">How would you change "Put the phone down 30 min before bed"?</div><textarea class="tx" id="own" rows="3" placeholder="e.g. Put it down right after replying to messages"></textarea><div style="height:14px"></div><button class="btn" data-a="adj-save">Save</button>`);break;
+  case 'adj-save':{const t=$('#own').value.trim();if(t){S.adj=t;closeSheet();render();toast('Changed')}break}
+  case 'ob-next':if(obSeq()[S.ob.i+1]==='sum')commitPf();S.ob.i++;obRender();break;
+  case 'ob-back':S.ob.i--;obRender();break;
+  case 'ob-pick':{const [qk,qv]=v.split(':');S.ob.a[qk]=qv;obRender();setTimeout(()=>{if(obSeq()[S.ob.i+1]==='sum')commitPf();S.ob.i++;obRender()},280);break}
+  case 'ob-when':{const w=S.ob.a.when;S.ob.a.when=w.includes(v)?w.filter(x=>x!==v):[...w,v];obRender();break}
+  case 'ob-fl':S.ob.a.fl=v;obRender();break;
+  case 'ob-cel':{let c=S.ob.a.cel;c=v==='check'?(c.includes('check')?[]:['check']):(c.includes(v)?c.filter(x=>x!==v):[...c.filter(x=>x!=='check'),v]);S.ob.a.cel=c;obRender();break}
+  case 'ob-gen':{const f=aiFlower($('#ob-cust').value);if(f){CUSTOM=f;S.ob.a.fl='custom';obRender();toast('AI made it')}break}
+  case 'pf-gen':{const f=aiFlower($('#pf-cust').value);if(f){CUSTOM=f;S.pf.fl='custom';prefSheet();toast('AI made it');rain()}break}
+  case 'pf-fl':S.pf.fl=v;prefSheet();rain();break;
+  case 'pf-cel':{let c=S.pf.cel;c=v==='check'?['check']:(c.includes(v)?c.filter(x=>x!==v):[...c.filter(x=>x!=='check'),v]);if(!c.length)c=['check'];S.pf.cel=c;render();const st=$('#sheet').scrollTop;prefSheet();$('#sheet').scrollTop=st;break}
+  case 'ins':{const [ii,vv]=v.split(':');S.ins[ii]=vv||undefined;render();break}
+  case 'perm':S.perm[v]=!S.perm[v];render();toast(S.perm[v]?'On. You can turn it off anytime':'Off');break;
+  case 'ob-skip':S.pf={...DEF};S.obDone=true;closeSheet();render(true);toast('Using the defaults for now; change anytime');post({type:'ob',pf:S.pf,skipped:true});break;
+  case 'ob-done':S.obDone=true;closeSheet();render(true);post({type:'ob',pf:S.pf,skipped:false});break;
+  case 'prefs':prefSheet();break;
+  case 'pf':{const [pk,pv]=v.split(':');S.pf[pk]=pv;render();const st=$('#sheet').scrollTop;prefSheet();$('#sheet').scrollTop=st;break}
+  case 'rainnow':rain();break;
+  case 'lock':lock();break;
+  case 'unlock':$('#lock').remove();S.tab='today';closeSheet();render(true);break;
+  case 'research':research();break;
+  case 'breathe':openSheet(grabH('Breathe slowly together')+`<div class="breath"></div><div class="p" style="text-align:center">Breathe in as the circle grows, out as it shrinks</div><div class="muted" style="text-align:center;margin:6px 0 20px">About 6 breaths a minute. Just follow it.</div><button class="btn sec" data-a="safe2">Back to the helpline</button>`,true);break;
+  case 'safe2':safety();break;
+  case 'close':closeSheet();break;
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fbt'){const t=e.target.value.trim();if(t)feedback(t,-1)}});
+window.addEventListener('message',e=>{const m=e.data||{};if(m.src!=='survey')return;
+ if(m.cmd==='init')init(m.v);
+ else if(m.cmd==='switch'){if(m.pf){S=S||{};S.pf=m.pf;S.obDone=true}init(m.v,true)}
+ else if(m.cmd==='ins'){INS=m.list;S.ins={};render()}
+ else if(m.cmd==='tab'){S.tab=m.tab;closeSheet();render(true)}
+ else if(m.cmd==='ret'){S.returning=true;S.rested=false;S.doing=false;S.tab='today';closeSheet();render(true)}
+ else if(m.cmd==='lock')lock();
+ else if(m.cmd==='impdemo')impDemo();
+});
+let demoT=[];
+function impDemo(){
+ demoT.forEach(clearTimeout);demoT=[];
+ S={pf:{...DEF},obDone:true};init('b',true);
+ let bl=document.getElementById('demoBlock');if(!bl){bl=document.createElement('div');bl.id='demoBlock';bl.style.cssText='position:fixed;inset:0;z-index:99999;background:transparent';document.body.appendChild(bl)}
+ const at=(ms,f)=>demoT.push(setTimeout(f,ms));
+ at(500,()=>sheetImport('link'));at(2200,()=>sheetImport('shot'));at(3900,()=>sheetImport('text'));at(5600,()=>importGo());
+}
+if(EMBED){document.body.classList.add('embed');post({type:'ready'})}
+else init(new URLSearchParams(location.search).get('v')==='a'?'a':'b');
+</script>
+</body>
+</html>
